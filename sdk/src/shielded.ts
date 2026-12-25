@@ -186,6 +186,7 @@ export class ShieldedPurse implements ShieldedFunding {
   // ------------------------------------------------------------------ public edges
   /** Wallet -> pool. The depositing wallet and amount are public; the notes it creates are not. */
   async deposit(from: TxSigner, amount: bigint, screener?: TxSigner) {
+    if (this.tree.size === 0) await this.sync(); // the proof needs a recent tree root, even with nothing to spend
     const v = await this.vspend({ inputs: [], outputs: [{ to: null, amount }], pubIn: amount, ctx: (r0, r1) => C.ctxVDeposit(this.d.domain, from.publicKey, amount, r0, r1) });
     const ix = await this.d.program.methods.shieldDeposit(v.args as any, bn(amount))
       .accountsPartial({ pool: this.d.pda.pool(), depositor: from.publicKey, screener: screener?.publicKey ?? null, rec0: v.accts.rec0, rec1: v.accts.rec1 }).instruction();
