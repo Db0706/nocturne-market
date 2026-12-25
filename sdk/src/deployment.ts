@@ -187,6 +187,19 @@ export class Deployment {
 
   /** Bring the record index and tree up to date and check them against the on-chain root. */
   async syncTree(records?: RecordInfo[]): Promise<{ tree: LocalTree; records: RecordInfo[] }> {
+    // One at a time: the index is shared, and parallel syncs repeat each other's RPC calls. A call made during a run waits
+    // for the next one (never the current one, which may predate the caller's transaction); callers waiting share it.
+    if (records) { await this.syncRun?.catch(() => {}); return this.syncOnce(records); }
+    if (this.syncNext) return this.syncNext;
+    if (!this.syncRun) { const run = this.syncOnce(); this.syncRun = run; return run.finally(() => { if (this.syncRun === run) this.syncRun = null; }); }
+    const next: Promise<{ tree: LocalTree; records: RecordInfo[] }> = this.syncRun.catch(() => {}).then(() => {
+      this.syncNext = null; const run = this.syncOnce(); this.syncRun = run; return run.finally(() => { if (this.syncRun === run) this.syncRun = null; });
+    });
+    this.syncNext = next; return next;
+  }
+  private syncRun: Promise<{ tree: LocalTree; records: RecordInfo[] }> | null = null;
+  private syncNext: Promise<{ tree: LocalTree; records: RecordInfo[] }> | null = null;
+  private async syncOnce(records?: RecordInfo[]): Promise<{ tree: LocalTree; records: RecordInfo[] }> {
     if (records) { this.index = new Map(records.map((r) => [r.address.toBase58(), r])); this.primed = false; }
     const t0 = performance.now();
     let txs = 0, fetched = 0, mode: "full" | "incremental" = "incremental";

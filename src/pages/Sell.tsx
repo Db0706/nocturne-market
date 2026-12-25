@@ -71,8 +71,15 @@ function ListForm({ pick, onBack }: { pick: Pick; onBack: () => void }) {
           {problem && <small className="warn">{problem}</small>}
           {step && <Steps steps={LABELS} at={ORDER.indexOf(step)} />}
           <ActionButton disabled={!!problem} busyLabel="Listing…" run={async () => {
-            const res = await market!.sealAndList(owner!, purse!, wallet!, pick.address,
-              { reserve: r!, minDeposit: m!, bidSeconds: dur, proceedsTo: privateProceeds ? undefined : wallet!.publicKey }, (s) => setStep(s));
+            let res; try { res = await market!.sealAndList(owner!, purse!, wallet!, pick.address,
+              { reserve: r!, minDeposit: m!, bidSeconds: dur, proceedsTo: privateProceeds ? undefined : wallet!.publicKey }, (s) => setStep(s)); }
+            catch (e) {
+              // The listing may be live although its answer got lost. Only this wallet could have listed the card, so open it.
+              await new Promise((ok) => setTimeout(ok, 5000)); // the node's index refreshes every 4 s
+              const live = (await market!.listings().catch(() => [])).find((l) => l.state === "OPEN" && l.coreAsset === pick.address.toBase58());
+              if (!live) throw e;
+              setStep(null); void refresh(); return go(`l/${live.session}`);
+            }
             setStep(null); await refresh(); go(`l/${res.session.toBase58()}`);
           }}>{pick.sealed ? "List sealed card" : "Seal & list"} · reserve {r !== null ? sol(r) : "—"}</ActionButton>
         </div>

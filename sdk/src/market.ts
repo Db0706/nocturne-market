@@ -111,6 +111,8 @@ export class MarketClient {
       for (let i = 0; i < 20 && !note; i++) { await wallet.sync(); note = wallet.live().find((n) => n.opening.asset === id); if (!note) await sleep(1500); }
       if (!note) throw new SealedError("Internal", "sealed note not found after sealing; sync the wallet and list again");
     }
+    // An earlier attempt may have landed although its answer was lost: say so before opening another auction for the card.
+    if ((await this.d.nullifierSpent([note.nf]))[0]) throw new SealedError("NullifierSpent", "this card is already in an auction (an earlier attempt went through), or it was already unsealed");
     onStep?.("auction");
     const now = await chainNow(this.d);
     const session = await this.games.createAuction(signer, this.rule, { reserve: t.reserve, minDeposit: t.minDeposit, bidDeadline: now + t.bidSeconds, computeDeadline: now + t.bidSeconds + (t.settleSeconds ?? (this.info.arcium ? ARCIUM_CLAIM_SECONDS : EXECUTOR_SETTLE_SECONDS)) });

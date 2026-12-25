@@ -71,6 +71,9 @@ export function NocturneProvider({ children }: { children: ReactNode }) {
       await Promise.all([owner.sync(), purse.sync()]);
       if (session.current !== owner) return;
       setPriv({ balance: purse.balance(), pending: purse.pendingPayouts(), cards: owner.live().filter((n) => n.opening.collection.equals(market.wrap)), syncing: false, syncedAt: Date.now() });
+    } catch (e) {
+      // The action before it already went through: a failed read must not look like a failed action. Polled again soon.
+      console.warn("sync failed, will retry", e);
     } finally { if (syncing.current === owner) syncing.current = null; if (session.current === owner) setPriv((p) => ({ ...p, syncing: false })); }
   }, [owner, purse, market]);
   useEffect(() => { if (owner) { refresh().catch(() => {}); const id = setInterval(() => refresh().catch(() => {}), 15_000); return () => clearInterval(id); } }, [owner, refresh]);

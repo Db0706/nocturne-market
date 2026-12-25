@@ -115,11 +115,25 @@ export async function connectNode(nodeUrl: string, opts: ConnectOptions = {}): P
   if (!manifest?.programId || !manifest?.provider?.x25519) throw new SealedError("RelayerUnavailable", `${url}/deployment is not a Nocturne manifest`);
   const envDir = (globalThis as any).process?.env?.NSA_ARTIFACTS as string | undefined;
   setArtifactDir(opts.artifacts ?? (isBrowser || !envDir ? `${url}/artifacts` : envDir));
-  const conn = new Connection(opts.rpc ?? manifest.rpc, "confirmed");
+  const rpc = opts.rpc ?? manifest.rpc;
+  const conn = new Connection(rpc, { commitment: "confirmed", fetch: patientFetch as any, disableRetryOnRateLimit: true });
   const relayer = await HttpRelayer.connect(conn, url, opts);
   const d = await new Deployment(conn, relayer, new PublicKey(manifest.programId)).load();
+  // Solana's public endpoints allow about 40 calls per method in 10 s, and a replay costs one call per transaction: past a
+  // few, one full scan is the cheaper way to catch up.
+  if (/^https:\/\/api\.(devnet|testnet|mainnet-beta)\.solana\.com/.test(rpc)) d.incrementalLimit = 15;
   if (d.domain.toString() !== manifest.domain) throw new SealedError("DomainMismatch", "the node's manifest and the chain disagree about this deployment");
   return new NocturneNode(url, manifest, d, (opts.headers ?? {}) as Record<string, string>);
+}
+
+/** fetch that waits out an RPC's rate limit (HTTP 429), up to about 45 s. Resending is safe: a transaction is the same signed bytes. */
+export async function patientFetch(input: any, init?: any): Promise<Response> {
+  for (let k = 0; ; k++) {
+    const r = await fetch(input, init);
+    if (r.status !== 429 || k >= 8) return r;
+    const asked = Number(r.headers.get("retry-after")) * 1000;
+    await new Promise((ok) => setTimeout(ok, Math.min(asked > 0 ? asked : 1000 * 1.6 ** k, 10_000) + Math.random() * 500));
+  }
 }
 
 // ------------------------------------------------------------------ waiting on sessions

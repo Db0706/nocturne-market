@@ -17,7 +17,7 @@ export function Header({ route }: { route: string }) {
       {nx && <span className="net" title={nx.manifest.warning}>{nx.manifest.network.toUpperCase()}</span>}
       {wallet ? (
         <div className="who">
-          <a href="#/vault" className="chip" title="Private balance (shielded pool)">{priv.syncing && !priv.syncedAt ? <Spinner /> : <><LockIcon /> {sol(priv.balance)}</>}</a>
+          <a href="#/vault" className="chip" title="Private balance (shielded pool)">{!priv.syncedAt ? <Spinner /> : <><LockIcon /> {sol(priv.balance)}</>}</a>
           <button className="chip wallet" onClick={disconnect} title="Disconnect">{wallet.label} · {short(wallet.publicKey.toBase58())}</button>
         </div>
       ) : (
