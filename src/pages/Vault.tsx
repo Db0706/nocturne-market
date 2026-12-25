@@ -3,7 +3,7 @@ import { PublicKey } from "@solana/web3.js";
 import { useNocturne } from "../lib/nocturne";
 import { useCardInfo, useSealedIndex } from "../lib/data";
 import type { OwnedNote } from "@nocturneprivacy/sealed-sdk";
-import { sol, toLamports } from "../lib/format";
+import { short, sol, toLamports } from "../lib/format";
 import { ActionButton, CardArt, Spinner } from "../components/ui";
 import { LockIcon } from "../components/Header";
 
@@ -49,7 +49,7 @@ function SealedCard({ note, asset }: { note: OwnedNote; asset: PublicKey }) {
     <div className="tile"><CardArt uri={info?.uri} name={info?.name} />
       <div className="tile-body"><h3>{info?.name ?? "Sealed card"}</h3>
         <div className="row"><a className="btn primary sm" href="#/sell">List</a>
-          <ActionButton className="btn ghost sm" busyLabel="Unsealing…" run={async () => { await owner!.unsealCore(note, asset, wallet!.publicKey); await refresh(); }}>Unseal to my wallet</ActionButton></div>
+          <ActionButton className="btn ghost sm" busyLabel="Unsealing…" run={async () => { await owner!.unsealCore(note, asset, wallet!.publicKey); await refresh(); }}>Unseal to {short(wallet!.publicKey.toBase58())}</ActionButton></div>
       </div>
     </div>
   );

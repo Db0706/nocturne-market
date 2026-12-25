@@ -12,7 +12,7 @@ import { VaultPage } from "./pages/Vault";
 import { LivePage } from "./pages/Live";
 
 export function App() {
-  const r = useRoute(); const { nx, market, nodeError } = useNocturne();
+  const r = useRoute(); const { nx, market, nodeError, walletNotice, wallet } = useNocturne();
   if (r[0] === "live" && r[1]) return <LivePage session={r[1]} />; // stream overlay: no chrome
   let body;
   if (nodeError) body = <Notice kind="error">Cannot reach the Nocturne node at {NODE_URL}: {nodeError}</Notice>;
@@ -26,7 +26,7 @@ export function App() {
   return (
     <>
       <Header route={r[0] ?? ""} />
-      <main><AutoClaim />{body}</main>
+      <main>{walletNotice && <Notice kind="error">{walletNotice}</Notice>}<AutoClaim />{/* a new wallet starts every form afresh */}<div key={wallet?.publicKey.toBase58() ?? "none"}>{body}</div></main>
       <footer>
         <span className="foot-brand"><Logo size={22} /> NOCTURNE SEALED ASSETS</span>
         <span>Devnet demo. Cards are test assets, not real collectibles. {market?.needsArcium ? "Bids are encrypted to Arcium's cluster. Unaudited, so do not use real value." : "Bids are sealed to a test executor that can read them, so do not use real value."} <a href="#/about">What is private?</a> · <a href={SOURCE_URL} target="_blank" rel="noreferrer">Source code (GPL-3.0)</a></span>

@@ -20,7 +20,7 @@ export function ListingPage({ session }: { session: string }) {
   const l = rows?.find((x) => x.session === session);
   const meta = useMeta(l?.uri);
   // Kept here, not in UnsealBox: unsealing spends the note, which unmounts the box on the next refresh.
-  const [unsealed, setUnsealed] = useState<boolean | null>(null);
+  const [unsealed, setUnsealed] = useState<{ delivered: boolean; to: string } | null>(null);
   const [verified, setVerified] = useState<{ ok: boolean; reason?: string } | null>(null);
   useEffect(() => {
     if (!market || !l) return;
@@ -64,8 +64,8 @@ export function ListingPage({ session }: { session: string }) {
         {phase === "live" && (wallet ? <BidForm session={session} reserve={BigInt(l.reserve)} minDeposit={BigInt(l.minDeposit)} canBid={verified?.ok !== false} /> : <div className="box"><h3>Want this card?</h3><p>Connect a wallet to place a sealed bid. Nobody will see the amount.</p></div>)}
         {market?.needsArcium && phase === "sold" && owner && !held && <ArciumClaimBox session={session} deadline={l.computeDeadline} />}
         {held && unsealed === null && (phase === "sold" || phase === "nosale") && <UnsealBox note={held} coreAsset={l.coreAsset} won={phase === "sold"} onDone={setUnsealed} />}
-        {unsealed === true && <Notice kind="ok">Delivered. The card is in that wallet.</Notice>}
-        {unsealed === false && <Notice kind="error">The issuer moved or burned this card while it was sealed: the note was consumed but no card could be delivered.</Notice>}
+        {unsealed?.delivered && <Notice kind="ok">Delivered. The chain shows the card in <b className="addr">{unsealed.to}</b>.</Notice>}
+        {unsealed?.delivered === false && <Notice kind="error">The issuer moved or burned this card while it was sealed: the note was consumed but no card could be delivered.</Notice>}
         {purse && priv.pending > 0n && (
           <div className="box"><p>{sol(priv.pending)} is waiting for you (refund or proceeds).</p>
             <ActionButton run={async () => { await purse.claimPayouts(); await refresh(); }} busyLabel="Claiming…">Claim to private balance</ActionButton></div>
@@ -146,15 +146,17 @@ function ArciumClaimBox({ session, deadline }: { session: string; deadline: numb
   );
 }
 
-function UnsealBox({ note, coreAsset, won, onDone }: { note: OwnedNote; coreAsset: string; won: boolean; onDone: (delivered: boolean) => void }) {
+function UnsealBox({ note, coreAsset, won, onDone }: { note: OwnedNote; coreAsset: string; won: boolean; onDone: (r: { delivered: boolean; to: string }) => void }) {
   const { owner, wallet, refresh } = useNocturne();
   const [to, setTo] = useState(wallet?.publicKey.toBase58() ?? "");
+  const mine = wallet?.publicKey.toBase58(); const dest = to.trim();
   return (
     <div className="box won">
       <h3>{won ? "You won this card" : "This card is back in your vault"}</h3>
       <p>It is sealed in your vault. Unseal it to any wallet to hold it publicly again, or keep it sealed and relist it.</p>
       <label>Send the card to<div className="input"><input value={to} onChange={(e) => setTo(e.target.value)} spellCheck={false} /></div></label>
-      <ActionButton className="btn chrome" run={async () => { const r = await owner!.unsealCore(note, new PublicKey(coreAsset), new PublicKey(to.trim())); onDone(r.delivered); await refresh(); }} busyLabel="Unsealing…">Unseal to this wallet</ActionButton>
+      {dest && <small className={dest === mine ? "hint" : "warn"}>{dest === mine ? "This is the wallet you are connected with." : "This is not the wallet you are connected with. Check the address: it cannot be undone."}</small>}
+      <ActionButton className="btn chrome" disabled={!dest} run={async () => { const r = await owner!.unsealCore(note, new PublicKey(coreAsset), new PublicKey(dest)); onDone({ delivered: r.delivered, to: dest }); await refresh(); }} busyLabel="Unsealing…">Unseal to this wallet</ActionButton>
     </div>
   );
 }

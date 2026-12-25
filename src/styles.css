@@ -316,3 +316,5 @@ body.live-body.transparent { background: transparent; }
   .live-bids { font-size: 4.5vw; } .live-note, .live-qr { font-size: 3.2vw; } .live-reveal strong { font-size: 14vw; } .qr { width: 18vw; }
   .live-clock small, .live-reveal small, .live-kicker { font-size: 2.6vw; }
 }
+
+.addr { overflow-wrap: anywhere; }

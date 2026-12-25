@@ -66,7 +66,7 @@ const t0 = Date.now(); const log = (s) => console.log(`${((Date.now() - t0) / 10
   await bidder.waitForTimeout(800); await bidder.screenshot({ path: `${SHOTS}/8-won.png` });
   await overlay.waitForTimeout(3500); await overlay.screenshot({ path: `${SHOTS}/9-overlay-sold.png` });
   await bidder.getByRole("button", { name: "Unseal to this wallet" }).click();
-  try { await bidder.getByText("Delivered. The card is in that wallet.").waitFor({ timeout: 120_000 }); }
+  try { await bidder.getByText(/Delivered. The chain shows the card in/).waitFor({ timeout: 120_000 }); }
   catch (e) { await bidder.screenshot({ path: `${SHOTS}/fail.png`, fullPage: true }); console.log("notices:", await bidder.locator(".notice").allInnerTexts()); throw e; }
   log("winner unsealed the card");
   await browser.close(); log("MARKET UI E2E OK");
