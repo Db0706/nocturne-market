@@ -2,7 +2,7 @@
 // The client builds and partially signs (one-time record/mint keypairs, paying wallets) and the service
 // validates the transaction against its policy, adds the fee-payer signature and submits it.
 import { ComputeBudgetProgram, Connection, PublicKey, Signer, Transaction, TransactionInstruction } from "@solana/web3.js";
-import { Relayer, SendStats, TxSigner, coSign } from "./relayer.ts";
+import { Relayer, SendStats, TxSigner, coSign, isWalletSigner } from "./relayer.ts";
 import { SealedError, decodeError } from "./errors.ts";
 
 const b64 = (u: Uint8Array) => { let s = ""; for (const x of u) s += String.fromCharCode(x); return btoa(s); };
@@ -42,7 +42,10 @@ export class HttpRelayer implements Relayer {
   }
   async send(ixs: TransactionInstruction[], extraSigners: TxSigner[] = [], opts: { cu?: number } = {}): Promise<SendStats> {
     const t0 = performance.now();
-    let tx = new Transaction().add(ComputeBudgetProgram.setComputeUnitLimit({ units: opts.cu ?? 600_000 }), ...ixs);
+    // Browser wallets add their own priority fee when the transaction sets none, and here the relayer would pay it. A
+    // nominal price (1 lamport at most) tells them it is already set.
+    const price = extraSigners.some(isWalletSigner) ? [ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 1 })] : [];
+    let tx = new Transaction().add(ComputeBudgetProgram.setComputeUnitLimit({ units: opts.cu ?? 600_000 }), ...price, ...ixs);
     tx.feePayer = this.publicKey;
     tx.recentBlockhash = (await this.connection.getLatestBlockhash("confirmed")).blockhash;
     if (extraSigners.length) tx = await coSign(tx, extraSigners);
