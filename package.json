@@ -1,0 +1,41 @@
+{
+  "name": "nocturne-sealed-market",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Sealed-bid card market on Nocturne: seal a Metaplex Core card, list it, take private sealed bids.",
+  "license": "GPL-3.0-or-later",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "node tests/e2e.cjs"
+  },
+  "dependencies": {
+    "@anchor-lang/core": "1.2.2",
+    "@arcium-hq/client": "0.20.0-rc.4",
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "@noble/curves": "1.9.2",
+    "@noble/hashes": "1.8.0",
+    "@nocturneprivacy/sealed-sdk": "workspace:*",
+    "@solana/web3.js": "1.98.4",
+    "buffer": "6.0.3",
+    "qrcode-generator": "2.0.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "4.7.0",
+    "typescript": "5.9.3",
+    "vite": "6.3.5"
+  },
+  "packageManager": "pnpm@10.28.0"
+}

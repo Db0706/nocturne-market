@@ -1,0 +1,7795 @@
+{
+  "address": "BX3fEkx5FKikEpbw1MkUAb5H8ZKK7VBUCPvEpt5ubohS",
+  "metadata": {
+    "name": "sealed_assets",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Nocturne Sealed Assets protocol program"
+  },
+  "instructions": [
+    {
+      "name": "accept_private_offer",
+      "discriminator": [
+        57,
+        127,
+        121,
+        212,
+        51,
+        95,
+        189,
+        9
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "offer",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  111,
+                  102,
+                  102,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "offer.id",
+                "account": "Offer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "rec_a",
+          "writable": true
+        },
+        {
+          "name": "rec_b",
+          "writable": true
+        },
+        {
+          "name": "buyer",
+          "docs": [
+            "Public wallet that pays. Omit it to pay from a shielded `ticket` (open offers only)."
+          ],
+          "writable": true,
+          "signer": true,
+          "optional": true
+        },
+        {
+          "name": "seller",
+          "writable": true
+        },
+        {
+          "name": "treasury",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "ticket",
+          "docs": [
+            "Shielded payment: Ticket for (offer, bind_offer()) holding exactly the price."
+          ],
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "payer",
+          "docs": [
+            "Relayer submitting a ticket-paid accept; receives the ticket's rent back."
+          ],
+          "writable": true,
+          "signer": true,
+          "optional": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "apply_arcium_decision",
+      "discriminator": [
+        51,
+        146,
+        247,
+        156,
+        73,
+        158,
+        56,
+        219
+      ],
+      "accounts": [
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "session",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  115,
+                  115,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session.id",
+                "account": "Session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "provider",
+          "signer": true
+        },
+        {
+          "name": "bid",
+          "docs": [
+            "Winning bid (any bid account of this session when there is no winner)."
+          ],
+          "writable": true
+        },
+        {
+          "name": "record",
+          "docs": [
+            "Winner's note record (win) or the seller's refund record (no sale)."
+          ],
+          "writable": true
+        },
+        {
+          "name": "rule"
+        }
+      ],
+      "args": [
+        {
+          "name": "job",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "win_bid",
+          "type": "u32"
+        },
+        {
+          "name": "price",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "apply_auction_result",
+      "discriminator": [
+        212,
+        78,
+        33,
+        183,
+        70,
+        250,
+        57,
+        219
+      ],
+      "accounts": [
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "session",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  115,
+                  115,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session.id",
+                "account": "Session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "provider",
+          "signer": true
+        },
+        {
+          "name": "bid",
+          "docs": [
+            "Winning bid (any bid account of this session when there is no winner)."
+          ],
+          "writable": true
+        },
+        {
+          "name": "record",
+          "docs": [
+            "Winner's note record (win) or the seller's refund record (no sale)."
+          ],
+          "writable": true
+        },
+        {
+          "name": "rule"
+        }
+      ],
+      "args": [
+        {
+          "name": "job",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "win_bid",
+          "type": "u32"
+        },
+        {
+          "name": "price",
+          "type": "u64"
+        },
+        {
+          "name": "cm_win",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "result_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "apply_proven_auction_result",
+      "discriminator": [
+        195,
+        242,
+        69,
+        219,
+        209,
+        85,
+        193,
+        173
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "session",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  115,
+                  115,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session.id",
+                "account": "Session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "rule"
+        },
+        {
+          "name": "collection",
+          "docs": [
+            "Collection of the listed card. Its id must be the one pinned in the seller seat's provider binding",
+            "(the proof enforces this); its policy goes into the winner's note."
+          ]
+        },
+        {
+          "name": "provider",
+          "signer": true
+        },
+        {
+          "name": "bid",
+          "docs": [
+            "Winning bid (any bid account of this session when there is no winner)."
+          ],
+          "writable": true
+        },
+        {
+          "name": "record",
+          "docs": [
+            "Winner's note record (win) or the seller's refund record (no sale)."
+          ],
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "job",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "win_bid",
+          "type": "u32"
+        },
+        {
+          "name": "price",
+          "type": "u64"
+        },
+        {
+          "name": "cm_win",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "proof",
+          "type": {
+            "defined": {
+              "name": "Proof"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "apply_result",
+      "discriminator": [
+        209,
+        10,
+        103,
+        41,
+        55,
+        148,
+        139,
+        10
+      ],
+      "accounts": [
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "session",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  115,
+                  115,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session.id",
+                "account": "Session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "rule"
+        },
+        {
+          "name": "provider",
+          "docs": [
+            "Result authentication: the provider key bound into the session terms at creation."
+          ],
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "job",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "outcome",
+          "type": "u8"
+        },
+        {
+          "name": "result_cms",
+          "type": {
+            "array": [
+              {
+                "array": [
+                  "u8",
+                  32
+                ]
+              },
+              2
+            ]
+          }
+        },
+        {
+          "name": "result_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "authorise_use",
+      "discriminator": [
+        40,
+        123,
+        191,
+        149,
+        216,
+        87,
+        151,
+        137
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "nullifier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  110,
+                  102
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "args.nf"
+              }
+            ]
+          }
+        },
+        {
+          "name": "collection",
+          "docs": [
+            "Revealed collection (eligibility is a collection-level statement)."
+          ]
+        },
+        {
+          "name": "auth",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  117,
+                  116,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "p.id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "context_nullifier",
+          "docs": [
+            "Required (and created) only when p.scope != 0; omitted (None) for unscoped use."
+          ],
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "record",
+          "writable": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "SpendArgs"
+            }
+          }
+        },
+        {
+          "name": "p",
+          "type": {
+            "defined": {
+              "name": "AttestParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "cancel_offer",
+      "discriminator": [
+        92,
+        203,
+        223,
+        40,
+        92,
+        89,
+        53,
+        119
+      ],
+      "accounts": [
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "offer",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  111,
+                  102,
+                  102,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "offer.id",
+                "account": "Offer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "rec_a",
+          "writable": true
+        },
+        {
+          "name": "rec_b",
+          "writable": true
+        },
+        {
+          "name": "caller",
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cancel_session",
+      "discriminator": [
+        57,
+        207,
+        155,
+        166,
+        136,
+        32,
+        99,
+        116
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "session",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  115,
+                  115,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session.id",
+                "account": "Session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "caller",
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "claim_arcium_win",
+      "discriminator": [
+        22,
+        7,
+        53,
+        42,
+        10,
+        243,
+        171,
+        226
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "session",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  115,
+                  115,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session.id",
+                "account": "Session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "rule"
+        },
+        {
+          "name": "collection",
+          "docs": [
+            "Collection of the listed card (its id and policy go into the proof; the seat's binding pins the id)."
+          ]
+        },
+        {
+          "name": "bid",
+          "writable": true
+        },
+        {
+          "name": "bid_record",
+          "docs": [
+            "The winning bid's record, holding its claimHash."
+          ]
+        },
+        {
+          "name": "record",
+          "docs": [
+            "The winner's note record (encrypted to the winner by the winner)."
+          ],
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "cm_win",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "proof",
+          "type": {
+            "defined": {
+              "name": "Proof"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "claim_auction_refund",
+      "discriminator": [
+        111,
+        231,
+        9,
+        218,
+        90,
+        169,
+        3,
+        106
+      ],
+      "accounts": [
+        {
+          "name": "session",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  115,
+                  115,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session.id",
+                "account": "Session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "bid",
+          "writable": true
+        },
+        {
+          "name": "bidder",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "claim_inbox",
+      "discriminator": [
+        75,
+        185,
+        143,
+        97,
+        159,
+        148,
+        195,
+        134
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "inbox",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  110,
+                  98,
+                  111,
+                  120
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "inbox.owner_pk",
+                "account": "Inbox"
+              }
+            ]
+          }
+        },
+        {
+          "name": "record",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "close_auction",
+      "discriminator": [
+        225,
+        129,
+        91,
+        48,
+        215,
+        73,
+        203,
+        172
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "session",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  115,
+                  115,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session.id",
+                "account": "Session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "caller",
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "close_record",
+      "discriminator": [
+        111,
+        192,
+        122,
+        188,
+        38,
+        234,
+        242,
+        249
+      ],
+      "accounts": [
+        {
+          "name": "record",
+          "writable": true
+        },
+        {
+          "name": "uploader",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "record"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "create_auction",
+      "discriminator": [
+        234,
+        6,
+        201,
+        246,
+        47,
+        219,
+        176,
+        107
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "rule"
+        },
+        {
+          "name": "session",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  115,
+                  115,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "t.id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "creator",
+          "signer": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "t",
+          "type": {
+            "defined": {
+              "name": "SessionTerms"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_collection",
+      "discriminator": [
+        156,
+        251,
+        92,
+        54,
+        233,
+        2,
+        16,
+        82
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "collection",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  108,
+                  108,
+                  101,
+                  99,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              },
+              {
+                "kind": "arg",
+                "path": "nonce"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "nonce",
+          "type": "u64"
+        },
+        {
+          "name": "p",
+          "type": {
+            "defined": {
+              "name": "CollectionParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_private_offer",
+      "discriminator": [
+        255,
+        218,
+        70,
+        156,
+        162,
+        41,
+        235,
+        160
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "nullifier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  110,
+                  102
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "args.nf"
+              }
+            ]
+          }
+        },
+        {
+          "name": "offer",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  111,
+                  102,
+                  102,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "t.id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "rec_a",
+          "writable": true
+        },
+        {
+          "name": "rec_b",
+          "writable": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "SpendArgs"
+            }
+          }
+        },
+        {
+          "name": "t",
+          "type": {
+            "defined": {
+              "name": "OfferTerms"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_record",
+      "discriminator": [
+        116,
+        124,
+        63,
+        58,
+        126,
+        204,
+        178,
+        10
+      ],
+      "accounts": [
+        {
+          "name": "record",
+          "docs": [
+            "Fresh keypair account: its address is random and unlinkable to the note it will carry."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "kind",
+          "type": "u8"
+        },
+        {
+          "name": "payload",
+          "type": "bytes"
+        }
+      ]
+    },
+    {
+      "name": "create_session",
+      "discriminator": [
+        242,
+        193,
+        143,
+        179,
+        150,
+        25,
+        122,
+        227
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "rule"
+        },
+        {
+          "name": "session",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  115,
+                  115,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "t.id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "creator",
+          "signer": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "t",
+          "type": {
+            "defined": {
+              "name": "SessionTerms"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "disclose_fields",
+      "discriminator": [
+        110,
+        254,
+        247,
+        68,
+        161,
+        33,
+        61,
+        82
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "nullifier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  110,
+                  102
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "args.nf"
+              }
+            ]
+          }
+        },
+        {
+          "name": "collection"
+        },
+        {
+          "name": "disclosure",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  105,
+                  115,
+                  99,
+                  108,
+                  111,
+                  115,
+                  101
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "record",
+          "writable": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "SpendArgs"
+            }
+          }
+        },
+        {
+          "name": "id",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "audience",
+          "type": "pubkey"
+        },
+        {
+          "name": "mask",
+          "type": "u8"
+        },
+        {
+          "name": "values",
+          "type": {
+            "array": [
+              "u64",
+              6
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "expire_session",
+      "discriminator": [
+        102,
+        173,
+        129,
+        188,
+        181,
+        251,
+        173,
+        72
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "session",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  115,
+                  115,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session.id",
+                "account": "Session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "caller",
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "export_public",
+      "discriminator": [
+        184,
+        107,
+        232,
+        107,
+        95,
+        238,
+        106,
+        77
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tree",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "nullifier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  110,
+                  102
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "args.nf"
+              }
+            ]
+          }
+        },
+        {
+          "name": "collection"
+        },
+        {
+          "name": "export_record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  120,
+                  112,
+                  111,
+                  114,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "collection"
+              },
+              {
+                "kind": "arg",
+                "path": "p.asset_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "owner_token",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "owner"
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "rent",
+          "address": "SysvarRent111111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "SpendArgs"
+            }
+          }
+        },
+        {
+          "name": "p",
+          "type": {
+            "defined": {
+              "name": "ExportParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "init_pool",
+      "discriminator": [
+        116,
+        233,
+        199,
+        204,
+        115,
+        159,
+        171,
+        36
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "p",
+          "type": {
+            "defined": {
+              "name": "PoolParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "initialize",
+      "discriminator": [
+        175,
+        175,
+        109,
+        31,
+        13,
+        152,
+        155,
+        237
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "chain_tag",
+          "type": "u64"
+        },
+        {
+          "name": "treasury",
+          "type": "pubkey"
+        },
+        {
+          "name": "fee_bps",
+          "type": "u16"
+        },
+        {
+          "name": "allow_test_providers",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "join_session",
+      "discriminator": [
+        23,
+        92,
+        4,
+        160,
+        155,
+        56,
+        164,
+        253
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "nullifier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  110,
+                  102
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "args.nf"
+              }
+            ]
+          }
+        },
+        {
+          "name": "session",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  115,
+                  115,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session.id",
+                "account": "Session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "rule"
+        },
+        {
+          "name": "collection"
+        },
+        {
+          "name": "recognition",
+          "docs": [
+            "Required when the rule's studio is not the collection authority."
+          ],
+          "optional": true
+        },
+        {
+          "name": "input_record"
+        },
+        {
+          "name": "refund_record",
+          "writable": true
+        },
+        {
+          "name": "player",
+          "docs": [
+            "Public wallet that funds the stake. Omit it to fund the stake from a shielded `ticket` instead,",
+            "or when the session has no stake (auction listings, free games)."
+          ],
+          "writable": true,
+          "signer": true,
+          "optional": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "ticket",
+          "docs": [
+            "Shielded stake: a Ticket for (session, bind_join(seat, nf)) holding exactly the stake."
+          ],
+          "writable": true,
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "SpendArgs"
+            }
+          }
+        },
+        {
+          "name": "seat",
+          "type": "u8"
+        },
+        {
+          "name": "payout",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "list_revealed",
+      "discriminator": [
+        117,
+        42,
+        185,
+        249,
+        45,
+        165,
+        181,
+        67
+      ],
+      "accounts": [
+        {
+          "name": "join",
+          "accounts": [
+            {
+              "name": "config",
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      99,
+                      111,
+                      110,
+                      102,
+                      105,
+                      103
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "tree",
+              "writable": true,
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      116,
+                      114,
+                      101,
+                      101
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "nullifier",
+              "writable": true,
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      110,
+                      102
+                    ]
+                  },
+                  {
+                    "kind": "arg",
+                    "path": "args.nf"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "session",
+              "writable": true,
+              "pda": {
+                "seeds": [
+                  {
+                    "kind": "const",
+                    "value": [
+                      115,
+                      101,
+                      115,
+                      115,
+                      105,
+                      111,
+                      110
+                    ]
+                  },
+                  {
+                    "kind": "account",
+                    "path": "session.id",
+                    "account": "Session"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "rule"
+            },
+            {
+              "name": "collection"
+            },
+            {
+              "name": "recognition",
+              "docs": [
+                "Required when the rule's studio is not the collection authority."
+              ],
+              "optional": true
+            },
+            {
+              "name": "input_record"
+            },
+            {
+              "name": "refund_record",
+              "writable": true
+            },
+            {
+              "name": "player",
+              "docs": [
+                "Public wallet that funds the stake. Omit it to fund the stake from a shielded `ticket` instead,",
+                "or when the session has no stake (auction listings, free games)."
+              ],
+              "writable": true,
+              "signer": true,
+              "optional": true
+            },
+            {
+              "name": "payer",
+              "writable": true,
+              "signer": true
+            },
+            {
+              "name": "system_program",
+              "address": "11111111111111111111111111111111"
+            },
+            {
+              "name": "ticket",
+              "docs": [
+                "Shielded stake: a Ticket for (session, bind_join(seat, nf)) holding exactly the stake."
+              ],
+              "writable": true,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "name": "listing",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  105,
+                  115,
+                  116,
+                  105,
+                  110,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "join.session",
+                "account": "JoinSession"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "SpendArgs"
+            }
+          }
+        },
+        {
+          "name": "payout",
+          "type": "pubkey"
+        },
+        {
+          "name": "asset_id",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "mint_private",
+      "discriminator": [
+        198,
+        236,
+        76,
+        182,
+        80,
+        98,
+        60,
+        78
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "collection",
+          "writable": true
+        },
+        {
+          "name": "schema",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  99,
+                  104,
+                  101,
+                  109,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "collection"
+              },
+              {
+                "kind": "arg",
+                "path": "args.schema_index"
+              }
+            ]
+          }
+        },
+        {
+          "name": "marker",
+          "docs": [
+            "Issuance marker: exists once per (collection, asset id). Duplicate issuance fails here."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  114,
+                  107
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "args.marker"
+              }
+            ]
+          }
+        },
+        {
+          "name": "record",
+          "writable": true
+        },
+        {
+          "name": "issuer",
+          "docs": [
+            "Collection authority or its delegated minter."
+          ],
+          "signer": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "MintArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "open_inbox",
+      "discriminator": [
+        210,
+        172,
+        188,
+        164,
+        4,
+        122,
+        231,
+        223
+      ],
+      "accounts": [
+        {
+          "name": "inbox",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  110,
+                  98,
+                  111,
+                  120
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "owner_pk"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "owner_pk",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "queue_computation",
+      "discriminator": [
+        1,
+        149,
+        103,
+        13,
+        102,
+        227,
+        93,
+        164
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "session",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  115,
+                  115,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session.id",
+                "account": "Session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "caller",
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "reclaim_ticket",
+      "discriminator": [
+        60,
+        9,
+        5,
+        192,
+        248,
+        253,
+        129,
+        4
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "ticket",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  105,
+                  99,
+                  107,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "ticket.target",
+                "account": "Ticket"
+              },
+              {
+                "kind": "account",
+                "path": "ticket.bind",
+                "account": "Ticket"
+              }
+            ]
+          }
+        },
+        {
+          "name": "ticket_payer",
+          "writable": true
+        },
+        {
+          "name": "record",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "recognize_rule",
+      "discriminator": [
+        110,
+        82,
+        130,
+        100,
+        102,
+        33,
+        247,
+        131
+      ],
+      "accounts": [
+        {
+          "name": "collection"
+        },
+        {
+          "name": "rule"
+        },
+        {
+          "name": "recognition",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  99,
+                  111,
+                  103,
+                  110,
+                  105,
+                  122,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "collection"
+              },
+              {
+                "kind": "account",
+                "path": "rule"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "collection"
+          ]
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "redeem_claim",
+      "discriminator": [
+        136,
+        107,
+        133,
+        4,
+        176,
+        107,
+        153,
+        239
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "claim_nullifier",
+          "docs": [
+            "One-use: second redemption of the same entitlement fails on this init."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  110,
+                  102
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "args.cnf"
+              }
+            ]
+          }
+        },
+        {
+          "name": "record",
+          "writable": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "ClaimArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "reenter_private",
+      "discriminator": [
+        50,
+        65,
+        185,
+        61,
+        189,
+        132,
+        40,
+        52
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "collection"
+        },
+        {
+          "name": "schema",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  99,
+                  104,
+                  101,
+                  109,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "collection"
+              },
+              {
+                "kind": "arg",
+                "path": "args.schema_index"
+              }
+            ]
+          }
+        },
+        {
+          "name": "export_record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  120,
+                  112,
+                  111,
+                  114,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "collection"
+              },
+              {
+                "kind": "account",
+                "path": "export_record.asset_id",
+                "account": "ExportRecord"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "writable": true
+        },
+        {
+          "name": "holder_token",
+          "writable": true
+        },
+        {
+          "name": "holder",
+          "signer": true
+        },
+        {
+          "name": "record",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "ReenterArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "refund_seat",
+      "discriminator": [
+        129,
+        180,
+        63,
+        255,
+        27,
+        159,
+        213,
+        234
+      ],
+      "accounts": [
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "session",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  115,
+                  115,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session.id",
+                "account": "Session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "refund_record",
+          "writable": true
+        },
+        {
+          "name": "payout",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "seat",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "register_rule",
+      "discriminator": [
+        255,
+        251,
+        98,
+        18,
+        227,
+        84,
+        208,
+        8
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "rule",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  117,
+                  108,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              },
+              {
+                "kind": "arg",
+                "path": "name"
+              },
+              {
+                "kind": "arg",
+                "path": "version"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "name",
+          "type": {
+            "array": [
+              "u8",
+              16
+            ]
+          }
+        },
+        {
+          "name": "version",
+          "type": "u16"
+        },
+        {
+          "name": "p",
+          "type": {
+            "defined": {
+              "name": "RuleParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "register_schema",
+      "discriminator": [
+        177,
+        252,
+        118,
+        252,
+        113,
+        195,
+        220,
+        14
+      ],
+      "accounts": [
+        {
+          "name": "collection",
+          "writable": true
+        },
+        {
+          "name": "schema",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  99,
+                  104,
+                  101,
+                  109,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "collection"
+              },
+              {
+                "kind": "account",
+                "path": "collection.schema_count",
+                "account": "Collection"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "collection"
+          ]
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "fields",
+          "type": {
+            "array": [
+              {
+                "defined": {
+                  "name": "FieldSpec"
+                }
+              },
+              12
+            ]
+          }
+        },
+        {
+          "name": "upgrade_authority",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "register_wrap",
+      "discriminator": [
+        230,
+        135,
+        8,
+        20,
+        183,
+        244,
+        183,
+        31
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "collection",
+          "writable": true
+        },
+        {
+          "name": "wrap",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  119,
+                  114,
+                  97,
+                  112
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "collection"
+              }
+            ]
+          }
+        },
+        {
+          "name": "core_collection"
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "collection"
+          ]
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "release_use",
+      "discriminator": [
+        250,
+        225,
+        90,
+        182,
+        151,
+        54,
+        89,
+        198
+      ],
+      "accounts": [
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "auth",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  117,
+                  116,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "auth.id",
+                "account": "AuthRecord"
+              }
+            ]
+          }
+        },
+        {
+          "name": "record",
+          "writable": true
+        },
+        {
+          "name": "caller",
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "seal_core",
+      "discriminator": [
+        31,
+        69,
+        103,
+        105,
+        185,
+        186,
+        194,
+        183
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "collection"
+        },
+        {
+          "name": "schema",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  99,
+                  104,
+                  101,
+                  109,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "collection"
+              },
+              {
+                "kind": "arg",
+                "path": "args.schema_index"
+              }
+            ]
+          }
+        },
+        {
+          "name": "wrap",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  119,
+                  114,
+                  97,
+                  112
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "collection"
+              }
+            ]
+          }
+        },
+        {
+          "name": "seal_record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "core_asset"
+              }
+            ]
+          }
+        },
+        {
+          "name": "core_asset",
+          "writable": true
+        },
+        {
+          "name": "core_collection"
+        },
+        {
+          "name": "vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  114,
+                  101,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "owner",
+          "docs": [
+            "The asset's current public owner."
+          ],
+          "signer": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "record",
+          "writable": true
+        },
+        {
+          "name": "core_program",
+          "address": "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "SealArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "set_authorities",
+      "discriminator": [
+        124,
+        254,
+        44,
+        240,
+        197,
+        70,
+        190,
+        107
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "program_data",
+          "docs": [
+            "Needed only when `authority` is the upgrade authority rather than the current admin."
+          ],
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "admin",
+          "type": "pubkey"
+        },
+        {
+          "name": "treasury",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "set_min_verifier_version",
+      "discriminator": [
+        220,
+        110,
+        205,
+        83,
+        81,
+        212,
+        113,
+        184
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "v",
+          "type": "u16"
+        }
+      ]
+    },
+    {
+      "name": "set_minter",
+      "discriminator": [
+        13,
+        170,
+        92,
+        172,
+        137,
+        194,
+        39,
+        2
+      ],
+      "accounts": [
+        {
+          "name": "collection",
+          "writable": true
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "collection"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "minter",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "set_paused",
+      "discriminator": [
+        91,
+        60,
+        125,
+        192,
+        176,
+        225,
+        166,
+        218
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "paused",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "set_pool",
+      "discriminator": [
+        119,
+        30,
+        14,
+        180,
+        115,
+        225,
+        167,
+        238
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "p",
+          "type": {
+            "defined": {
+              "name": "PoolParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "settle_auction",
+      "discriminator": [
+        246,
+        196,
+        183,
+        98,
+        222,
+        139,
+        46,
+        133
+      ],
+      "accounts": [
+        {
+          "name": "session",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  115,
+                  115,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session.id",
+                "account": "Session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "bid",
+          "writable": true
+        },
+        {
+          "name": "bidder",
+          "writable": true
+        },
+        {
+          "name": "seller",
+          "writable": true
+        },
+        {
+          "name": "treasury",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "settle_session",
+      "discriminator": [
+        156,
+        20,
+        180,
+        117,
+        117,
+        85,
+        225,
+        128
+      ],
+      "accounts": [
+        {
+          "name": "session",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  115,
+                  115,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session.id",
+                "account": "Session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "treasury",
+          "writable": true
+        },
+        {
+          "name": "payout0",
+          "writable": true
+        },
+        {
+          "name": "payout1",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "shield_deposit",
+      "discriminator": [
+        197,
+        58,
+        196,
+        180,
+        224,
+        142,
+        178,
+        40
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "depositor",
+          "docs": [
+            "Public wallet the SOL comes from. This is the one place a wallet meets the pool on the way in."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "screener",
+          "docs": [
+            "Required when the pool has a screener configured."
+          ],
+          "signer": true,
+          "optional": true
+        },
+        {
+          "name": "rec0",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "rec1",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "VArgs"
+            }
+          }
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "shield_ticket",
+      "discriminator": [
+        4,
+        106,
+        55,
+        5,
+        231,
+        157,
+        117,
+        119
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "ticket",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  105,
+                  99,
+                  107,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "t.target"
+              },
+              {
+                "kind": "arg",
+                "path": "t.bind"
+              }
+            ]
+          }
+        },
+        {
+          "name": "nf0",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "nf1",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "rec0",
+          "docs": [
+            "Change note record."
+          ],
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "rec1",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "VArgs"
+            }
+          }
+        },
+        {
+          "name": "t",
+          "type": {
+            "defined": {
+              "name": "TicketTerms"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "shield_transfer",
+      "discriminator": [
+        99,
+        3,
+        171,
+        171,
+        56,
+        23,
+        69,
+        227
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "nf0",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "nf1",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "rec0",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "rec1",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "payer",
+          "docs": [
+            "Relayer. Not bound by the proof and never the owner."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "VArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "shield_withdraw",
+      "discriminator": [
+        130,
+        198,
+        163,
+        95,
+        23,
+        64,
+        116,
+        214
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "nf0",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "nf1",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "rec0",
+          "docs": [
+            "Change note record."
+          ],
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "rec1",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "recipient",
+          "writable": true
+        },
+        {
+          "name": "payer",
+          "docs": [
+            "Relayer; receives `fee`, bound by the proof's context."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "VArgs"
+            }
+          }
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "fee",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "submit_proven_bid",
+      "discriminator": [
+        28,
+        148,
+        83,
+        115,
+        241,
+        70,
+        107,
+        36
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "session",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  115,
+                  115,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session.id",
+                "account": "Session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "bid",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  105,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session"
+              },
+              {
+                "kind": "account",
+                "path": "session.bids",
+                "account": "Session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "record"
+        },
+        {
+          "name": "rule",
+          "docs": [
+            "The session's rule: decides whether bids must be proven."
+          ]
+        },
+        {
+          "name": "bidder",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "payer",
+          "docs": [
+            "Pays the bid account rent. With a ticket the ticket reimburses it."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "funder",
+          "docs": [
+            "Public wallet that funds the deposit. Omit it to fund from a shielded `ticket`."
+          ],
+          "writable": true,
+          "signer": true,
+          "optional": true
+        },
+        {
+          "name": "ticket",
+          "docs": [
+            "Shielded deposit: Ticket for (session, bind_bid(record, bidder, deposit)) holding deposit + bid rent."
+          ],
+          "writable": true,
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "deposit",
+          "type": "u64"
+        },
+        {
+          "name": "pk",
+          "type": {
+            "array": [
+              {
+                "array": [
+                  "u8",
+                  32
+                ]
+              },
+              2
+            ]
+          }
+        },
+        {
+          "name": "proof",
+          "type": {
+            "defined": {
+              "name": "Proof"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "submit_sealed_bid",
+      "discriminator": [
+        8,
+        44,
+        54,
+        67,
+        60,
+        62,
+        229,
+        117
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "session",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  115,
+                  115,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session.id",
+                "account": "Session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "bid",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  105,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "session"
+              },
+              {
+                "kind": "account",
+                "path": "session.bids",
+                "account": "Session"
+              }
+            ]
+          }
+        },
+        {
+          "name": "record"
+        },
+        {
+          "name": "rule",
+          "docs": [
+            "The session's rule: decides whether bids must be proven."
+          ]
+        },
+        {
+          "name": "bidder",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "payer",
+          "docs": [
+            "Pays the bid account rent. With a ticket the ticket reimburses it."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "funder",
+          "docs": [
+            "Public wallet that funds the deposit. Omit it to fund from a shielded `ticket`."
+          ],
+          "writable": true,
+          "signer": true,
+          "optional": true
+        },
+        {
+          "name": "ticket",
+          "docs": [
+            "Shielded deposit: Ticket for (session, bind_bid(record, bidder, deposit)) holding deposit + bid rent."
+          ],
+          "writable": true,
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "deposit",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "transfer_private",
+      "discriminator": [
+        8,
+        138,
+        216,
+        149,
+        36,
+        40,
+        49,
+        164
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tree",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "nullifier",
+          "docs": [
+            "Spent marker for the consumed note. A double spend fails on this init."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  110,
+                  102
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "args.nf"
+              }
+            ]
+          }
+        },
+        {
+          "name": "record",
+          "writable": true
+        },
+        {
+          "name": "payer",
+          "docs": [
+            "Fee payer / relayer. Not bound by the proof and never the owner's identity key."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "SpendArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "unseal_core",
+      "discriminator": [
+        204,
+        18,
+        96,
+        133,
+        51,
+        124,
+        142,
+        146
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tree",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "nullifier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  110,
+                  102
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "args.nf"
+              }
+            ]
+          }
+        },
+        {
+          "name": "collection"
+        },
+        {
+          "name": "wrap",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  119,
+                  114,
+                  97,
+                  112
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "collection"
+              }
+            ]
+          }
+        },
+        {
+          "name": "seal_record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "core_asset"
+              }
+            ]
+          }
+        },
+        {
+          "name": "core_asset",
+          "writable": true
+        },
+        {
+          "name": "core_collection"
+        },
+        {
+          "name": "vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  114,
+                  101,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "recipient"
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "core_program",
+          "address": "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "SpendArgs"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "AuthRecord",
+      "discriminator": [
+        76,
+        144,
+        164,
+        194,
+        118,
+        136,
+        121,
+        90
+      ]
+    },
+    {
+      "name": "Bid",
+      "discriminator": [
+        143,
+        246,
+        48,
+        245,
+        42,
+        145,
+        180,
+        88
+      ]
+    },
+    {
+      "name": "Collection",
+      "discriminator": [
+        48,
+        160,
+        232,
+        205,
+        191,
+        207,
+        26,
+        141
+      ]
+    },
+    {
+      "name": "Config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    },
+    {
+      "name": "DataRecord",
+      "discriminator": [
+        51,
+        30,
+        73,
+        146,
+        52,
+        76,
+        80,
+        152
+      ]
+    },
+    {
+      "name": "Disclosure",
+      "discriminator": [
+        29,
+        165,
+        1,
+        230,
+        237,
+        219,
+        131,
+        139
+      ]
+    },
+    {
+      "name": "ExportRecord",
+      "discriminator": [
+        94,
+        165,
+        232,
+        198,
+        116,
+        41,
+        220,
+        244
+      ]
+    },
+    {
+      "name": "Inbox",
+      "discriminator": [
+        41,
+        120,
+        76,
+        139,
+        162,
+        162,
+        166,
+        244
+      ]
+    },
+    {
+      "name": "Listing",
+      "discriminator": [
+        218,
+        32,
+        50,
+        73,
+        43,
+        134,
+        26,
+        58
+      ]
+    },
+    {
+      "name": "Marker",
+      "discriminator": [
+        190,
+        81,
+        208,
+        182,
+        158,
+        86,
+        51,
+        154
+      ]
+    },
+    {
+      "name": "NoteTree",
+      "discriminator": [
+        163,
+        196,
+        164,
+        169,
+        176,
+        98,
+        32,
+        121
+      ]
+    },
+    {
+      "name": "Offer",
+      "discriminator": [
+        215,
+        88,
+        60,
+        71,
+        170,
+        162,
+        73,
+        229
+      ]
+    },
+    {
+      "name": "Recognition",
+      "discriminator": [
+        76,
+        251,
+        229,
+        233,
+        37,
+        218,
+        0,
+        218
+      ]
+    },
+    {
+      "name": "Rule",
+      "discriminator": [
+        82,
+        10,
+        53,
+        40,
+        250,
+        61,
+        143,
+        130
+      ]
+    },
+    {
+      "name": "Schema",
+      "discriminator": [
+        197,
+        41,
+        118,
+        109,
+        215,
+        189,
+        52,
+        105
+      ]
+    },
+    {
+      "name": "SealRecord",
+      "discriminator": [
+        30,
+        155,
+        193,
+        36,
+        226,
+        22,
+        66,
+        121
+      ]
+    },
+    {
+      "name": "Session",
+      "discriminator": [
+        243,
+        81,
+        72,
+        115,
+        214,
+        188,
+        72,
+        144
+      ]
+    },
+    {
+      "name": "ShieldPool",
+      "discriminator": [
+        231,
+        111,
+        148,
+        23,
+        210,
+        87,
+        153,
+        10
+      ]
+    },
+    {
+      "name": "Ticket",
+      "discriminator": [
+        41,
+        228,
+        24,
+        165,
+        78,
+        90,
+        235,
+        200
+      ]
+    },
+    {
+      "name": "WrapConfig",
+      "discriminator": [
+        206,
+        124,
+        54,
+        185,
+        4,
+        69,
+        228,
+        116
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "AuthoritiesSet",
+      "discriminator": [
+        19,
+        70,
+        118,
+        88,
+        8,
+        9,
+        226,
+        144
+      ]
+    },
+    {
+      "name": "ComputationQueued",
+      "discriminator": [
+        243,
+        182,
+        17,
+        111,
+        92,
+        29,
+        135,
+        44
+      ]
+    },
+    {
+      "name": "LeafInserted",
+      "discriminator": [
+        89,
+        243,
+        212,
+        8,
+        215,
+        191,
+        187,
+        152
+      ]
+    },
+    {
+      "name": "PoolParamsSet",
+      "discriminator": [
+        8,
+        63,
+        125,
+        114,
+        226,
+        116,
+        155,
+        90
+      ]
+    },
+    {
+      "name": "ResultApplied",
+      "discriminator": [
+        168,
+        155,
+        189,
+        134,
+        67,
+        197,
+        36,
+        226
+      ]
+    },
+    {
+      "name": "ValueMinted",
+      "discriminator": [
+        238,
+        46,
+        159,
+        101,
+        66,
+        16,
+        238,
+        34
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Paused",
+      "msg": "protocol is paused"
+    },
+    {
+      "code": 6001,
+      "name": "Unauthorised",
+      "msg": "unauthorised signer"
+    },
+    {
+      "code": 6002,
+      "name": "InvalidProof",
+      "msg": "invalid proof"
+    },
+    {
+      "code": 6003,
+      "name": "VerifierVersion",
+      "msg": "verifier version not accepted"
+    },
+    {
+      "code": 6004,
+      "name": "FieldRange",
+      "msg": "public input out of field range"
+    },
+    {
+      "code": 6005,
+      "name": "UnknownRoot",
+      "msg": "unknown or expired merkle root"
+    },
+    {
+      "code": 6006,
+      "name": "TreeFull",
+      "msg": "note tree is full"
+    },
+    {
+      "code": 6007,
+      "name": "Poseidon",
+      "msg": "poseidon syscall failed"
+    },
+    {
+      "code": 6008,
+      "name": "SupplyExhausted",
+      "msg": "collection supply exhausted"
+    },
+    {
+      "code": 6009,
+      "name": "SchemaMismatch",
+      "msg": "schema does not belong to collection"
+    },
+    {
+      "code": 6010,
+      "name": "PolicyMismatch",
+      "msg": "policy hash mismatch"
+    },
+    {
+      "code": 6011,
+      "name": "RecordState",
+      "msg": "record is not in the expected state"
+    },
+    {
+      "code": 6012,
+      "name": "PayloadTooLarge",
+      "msg": "record payload too large"
+    },
+    {
+      "code": 6013,
+      "name": "PayloadMismatch",
+      "msg": "record payload hash mismatch"
+    },
+    {
+      "code": 6014,
+      "name": "InvalidActionInput",
+      "msg": "invalid public input for this action"
+    },
+    {
+      "code": 6015,
+      "name": "NotEligible",
+      "msg": "collection not eligible for this rule"
+    },
+    {
+      "code": 6016,
+      "name": "NotRecognised",
+      "msg": "rule is not recognised by the collection"
+    },
+    {
+      "code": 6017,
+      "name": "SessionState",
+      "msg": "session is not in the required state"
+    },
+    {
+      "code": 6018,
+      "name": "DeadlinePassed",
+      "msg": "deadline has passed"
+    },
+    {
+      "code": 6019,
+      "name": "DeadlineNotPassed",
+      "msg": "deadline has not passed"
+    },
+    {
+      "code": 6020,
+      "name": "SessionFull",
+      "msg": "session is full"
+    },
+    {
+      "code": 6021,
+      "name": "InvalidSeat",
+      "msg": "invalid seat"
+    },
+    {
+      "code": 6022,
+      "name": "InvalidTerms",
+      "msg": "invalid session terms"
+    },
+    {
+      "code": 6023,
+      "name": "ResultMismatch",
+      "msg": "result does not match session"
+    },
+    {
+      "code": 6024,
+      "name": "AlreadyDone",
+      "msg": "already settled or refunded"
+    },
+    {
+      "code": 6025,
+      "name": "OfferState",
+      "msg": "offer is not open"
+    },
+    {
+      "code": 6026,
+      "name": "WrongBuyer",
+      "msg": "offer restricted to another buyer"
+    },
+    {
+      "code": 6027,
+      "name": "Overflow",
+      "msg": "arithmetic overflow"
+    },
+    {
+      "code": 6028,
+      "name": "ExportDisabled",
+      "msg": "export disabled for collection"
+    },
+    {
+      "code": 6029,
+      "name": "InvalidSchema",
+      "msg": "invalid schema definition"
+    },
+    {
+      "code": 6030,
+      "name": "InvalidRule",
+      "msg": "invalid rule definition"
+    },
+    {
+      "code": 6031,
+      "name": "AuthState",
+      "msg": "authorisation is not active"
+    },
+    {
+      "code": 6032,
+      "name": "InvalidBid",
+      "msg": "bid invalid"
+    },
+    {
+      "code": 6033,
+      "name": "ProviderUnsupported",
+      "msg": "provider kind not supported by this build"
+    },
+    {
+      "code": 6034,
+      "name": "PoolLimit",
+      "msg": "amount exceeds the shielded pool limit"
+    },
+    {
+      "code": 6035,
+      "name": "ScreenerRequired",
+      "msg": "deposit screening signature missing"
+    },
+    {
+      "code": 6036,
+      "name": "TicketMismatch",
+      "msg": "ticket does not match this action"
+    },
+    {
+      "code": 6037,
+      "name": "NoFunding",
+      "msg": "no funding source: pass a signing wallet or a ticket"
+    },
+    {
+      "code": 6038,
+      "name": "NothingToClaim",
+      "msg": "nothing to claim"
+    },
+    {
+      "code": 6039,
+      "name": "AlreadySealed",
+      "msg": "asset is already sealed"
+    },
+    {
+      "code": 6040,
+      "name": "NotSealed",
+      "msg": "asset is not sealed"
+    },
+    {
+      "code": 6041,
+      "name": "NotCoreAsset",
+      "msg": "not a Metaplex Core asset"
+    },
+    {
+      "code": 6042,
+      "name": "WrongCoreCollection",
+      "msg": "asset is not in the wrapped Core collection"
+    },
+    {
+      "code": 6043,
+      "name": "ProofRequired",
+      "msg": "this auction requires proven bids and results"
+    },
+    {
+      "code": 6044,
+      "name": "TooManyBids",
+      "msg": "proven auction is full"
+    },
+    {
+      "code": 6045,
+      "name": "WrongExecutorKey",
+      "msg": "executor key does not match the rule"
+    },
+    {
+      "code": 6046,
+      "name": "AlreadyDecided",
+      "msg": "auction already decided; waiting for the winner's claim"
+    },
+    {
+      "code": 6047,
+      "name": "NotDecided",
+      "msg": "auction not decided yet"
+    }
+  ],
+  "types": [
+    {
+      "name": "AttestParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "app",
+            "type": "pubkey"
+          },
+          {
+            "name": "action_tag",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "expiry",
+            "type": "i64"
+          },
+          {
+            "name": "lease",
+            "docs": [
+              "true: asset stays locked (no transfer possible) until expiry or revocation."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "revoke_key",
+            "type": "pubkey"
+          },
+          {
+            "name": "pred_sel",
+            "type": "u8"
+          },
+          {
+            "name": "pred_min",
+            "type": "u64"
+          },
+          {
+            "name": "scope",
+            "docs": [
+              "Context-nullifier scope (zero = no per-asset replay limit)."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "ctx_nf",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "AuthRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "state",
+            "type": "u8"
+          },
+          {
+            "name": "app",
+            "type": "pubkey"
+          },
+          {
+            "name": "action_tag",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "collection",
+            "type": "pubkey"
+          },
+          {
+            "name": "pred_sel",
+            "type": "u8"
+          },
+          {
+            "name": "pred_min",
+            "type": "u64"
+          },
+          {
+            "name": "expiry",
+            "type": "i64"
+          },
+          {
+            "name": "revoke_key",
+            "type": "pubkey"
+          },
+          {
+            "name": "refund_cm",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "refund_record",
+            "type": "pubkey"
+          },
+          {
+            "name": "scope",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "ctx_nf",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "AuthoritiesSet",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "treasury",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Bid",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "session",
+            "type": "pubkey"
+          },
+          {
+            "name": "index",
+            "type": "u32"
+          },
+          {
+            "name": "bidder",
+            "type": "pubkey"
+          },
+          {
+            "name": "deposit",
+            "type": "u64"
+          },
+          {
+            "name": "record",
+            "type": "pubkey"
+          },
+          {
+            "name": "record_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "type": "u8"
+          },
+          {
+            "name": "placed_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ClaimArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "verifier_version",
+            "type": "u16"
+          },
+          {
+            "name": "proof",
+            "type": {
+              "defined": {
+                "name": "Proof"
+              }
+            }
+          },
+          {
+            "name": "root",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "cnf",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "out",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Collection",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "minter",
+            "docs": [
+              "Optional delegated issuance key (Pubkey::default() = none)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "nonce",
+            "type": "u64"
+          },
+          {
+            "name": "collection_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "policy_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "owner_write_mask",
+            "type": "u8"
+          },
+          {
+            "name": "disclose_mask",
+            "type": "u8"
+          },
+          {
+            "name": "policy_version",
+            "type": "u32"
+          },
+          {
+            "name": "max_supply",
+            "type": "u64"
+          },
+          {
+            "name": "minted",
+            "type": "u64"
+          },
+          {
+            "name": "entitlements",
+            "type": "u64"
+          },
+          {
+            "name": "claimed",
+            "type": "u64"
+          },
+          {
+            "name": "schema_count",
+            "type": "u32"
+          },
+          {
+            "name": "export_enabled",
+            "type": "bool"
+          },
+          {
+            "name": "name",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "uri",
+            "docs": [
+              "Public, collection-level metadata (artwork/common metadata). Never per-asset."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                96
+              ]
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CollectionParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "name",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "uri",
+            "type": {
+              "array": [
+                "u8",
+                96
+              ]
+            }
+          },
+          {
+            "name": "max_supply",
+            "type": "u64"
+          },
+          {
+            "name": "owner_write_mask",
+            "type": "u8"
+          },
+          {
+            "name": "disclose_mask",
+            "type": "u8"
+          },
+          {
+            "name": "export_enabled",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ComputationQueued",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "session",
+            "type": "pubkey"
+          },
+          {
+            "name": "job_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "computation_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Config",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "domain",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "chain_tag",
+            "type": "u64"
+          },
+          {
+            "name": "treasury",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "paused",
+            "type": "bool"
+          },
+          {
+            "name": "min_verifier_version",
+            "docs": [
+              "Lowest verifier (VK bundle) version accepted; the build's VERIFIER_VERSION must be >= this."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "allow_test_providers",
+            "docs": [
+              "Test-only providers (local executor) may be registered. MUST be false on value-bearing clusters."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DataRecord",
+      "docs": [
+        "Encrypted data written on-chain. Lives at a fresh random address per record so an asset is never",
+        "identified by a persistent account. `payload` is opaque ciphertext (see docs/ENCRYPTION.md)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "status",
+            "type": "u8"
+          },
+          {
+            "name": "uploader",
+            "type": "pubkey"
+          },
+          {
+            "name": "payload_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "cm",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "leaf_index",
+            "type": "u64"
+          },
+          {
+            "name": "created_slot",
+            "type": "u64"
+          },
+          {
+            "name": "payload",
+            "type": "bytes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Disclosure",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "audience",
+            "type": "pubkey"
+          },
+          {
+            "name": "collection",
+            "type": "pubkey"
+          },
+          {
+            "name": "mask",
+            "type": "u8"
+          },
+          {
+            "name": "values",
+            "type": {
+              "array": [
+                "u64",
+                6
+              ]
+            }
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ExportParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "asset_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "mask",
+            "type": "u8"
+          },
+          {
+            "name": "values",
+            "type": {
+              "array": [
+                "u64",
+                6
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "ExportRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "collection",
+            "type": "pubkey"
+          },
+          {
+            "name": "asset_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "state",
+            "type": "u8"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "public_asset",
+            "type": "pubkey"
+          },
+          {
+            "name": "mask",
+            "type": "u8"
+          },
+          {
+            "name": "values",
+            "type": {
+              "array": [
+                "u64",
+                6
+              ]
+            }
+          },
+          {
+            "name": "exported_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "FieldSpec",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "name",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          },
+          {
+            "name": "class",
+            "type": "u8"
+          },
+          {
+            "name": "size",
+            "docs": [
+              "Encoded size in bytes of the plaintext value (1..=8; values are u64 in the commitment)."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "writer",
+            "type": "u8"
+          },
+          {
+            "name": "disclosable",
+            "type": "bool"
+          },
+          {
+            "name": "reveal_rule_kind",
+            "docs": [
+              "For SEALED fields: the rule kind whose verified result may reveal it (0 = never)."
+            ],
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Inbox",
+      "docs": [
+        "Payout address for a shielded owner. Program-owned, derived from a one-time shielded key, so it can be",
+        "used as any payout / refund destination; its lamports can only leave by becoming a note for owner_pk."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner_pk",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "claims",
+            "type": "u64"
+          },
+          {
+            "name": "claimed",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LeafInserted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cm",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "index",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Listing",
+      "docs": [
+        "Public record of a revealed auction listing: which asset (by id) sits in seat 0 of `session`."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "session",
+            "type": "pubkey"
+          },
+          {
+            "name": "collection",
+            "type": "pubkey"
+          },
+          {
+            "name": "asset_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Marker",
+      "docs": [
+        "Existence-only markers: issuance marker, nullifier, claim nullifier, context nullifier."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "slot",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MintArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "verifier_version",
+            "type": "u16"
+          },
+          {
+            "name": "proof",
+            "type": {
+              "defined": {
+                "name": "Proof"
+              }
+            }
+          },
+          {
+            "name": "schema_index",
+            "type": "u32"
+          },
+          {
+            "name": "marker",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "leaf",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "kind",
+            "docs": [
+              "0 = private note to recipient, 1 = claimable entitlement."
+            ],
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "NoteTree",
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "next_index",
+            "type": "u64"
+          },
+          {
+            "name": "root_index",
+            "type": "u64"
+          },
+          {
+            "name": "roots",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    "u8",
+                    32
+                  ]
+                },
+                64
+              ]
+            }
+          },
+          {
+            "name": "filled",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    "u8",
+                    32
+                  ]
+                },
+                20
+              ]
+            }
+          },
+          {
+            "name": "zeros",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    "u8",
+                    32
+                  ]
+                },
+                21
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Offer",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "state",
+            "type": "u8"
+          },
+          {
+            "name": "seller_payout",
+            "type": "pubkey"
+          },
+          {
+            "name": "buyer",
+            "type": "pubkey"
+          },
+          {
+            "name": "price",
+            "type": "u64"
+          },
+          {
+            "name": "expiry",
+            "type": "i64"
+          },
+          {
+            "name": "fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "treasury",
+            "type": "pubkey"
+          },
+          {
+            "name": "out_a",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "rec_a",
+            "type": "pubkey"
+          },
+          {
+            "name": "out_b",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "rec_b",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "OfferTerms",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "price",
+            "type": "u64"
+          },
+          {
+            "name": "buyer",
+            "type": "pubkey"
+          },
+          {
+            "name": "expiry",
+            "type": "i64"
+          },
+          {
+            "name": "seller_payout",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PoolParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "max_deposit",
+            "type": "u64"
+          },
+          {
+            "name": "max_withdraw",
+            "type": "u64"
+          },
+          {
+            "name": "tvl_cap",
+            "type": "u64"
+          },
+          {
+            "name": "screener",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PoolParamsSet",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "max_deposit",
+            "type": "u64"
+          },
+          {
+            "name": "max_withdraw",
+            "type": "u64"
+          },
+          {
+            "name": "tvl_cap",
+            "type": "u64"
+          },
+          {
+            "name": "screener",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Proof",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "a",
+            "type": {
+              "array": [
+                "u8",
+                64
+              ]
+            }
+          },
+          {
+            "name": "b",
+            "type": {
+              "array": [
+                "u8",
+                128
+              ]
+            }
+          },
+          {
+            "name": "c",
+            "type": {
+              "array": [
+                "u8",
+                64
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Recognition",
+      "docs": [
+        "Collection authority's explicit permission for another studio's rule to use its assets."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "collection",
+            "type": "pubkey"
+          },
+          {
+            "name": "rule",
+            "type": "pubkey"
+          },
+          {
+            "name": "granted_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ReenterArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "verifier_version",
+            "type": "u16"
+          },
+          {
+            "name": "proof",
+            "type": {
+              "defined": {
+                "name": "Proof"
+              }
+            }
+          },
+          {
+            "name": "schema_index",
+            "type": "u32"
+          },
+          {
+            "name": "leaf",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "ResultApplied",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "session",
+            "type": "pubkey"
+          },
+          {
+            "name": "outcome",
+            "type": "u8"
+          },
+          {
+            "name": "result_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Rule",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "name",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          },
+          {
+            "name": "version",
+            "type": "u16"
+          },
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "provider_kind",
+            "type": "u8"
+          },
+          {
+            "name": "provider",
+            "docs": [
+              "Key that authenticates results (local executor signer, or the provider's callback authority)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "computation_id",
+            "docs": [
+              "Identity of the confidential computation (hash of its definition / Arcium comp-def)."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "max_players",
+            "type": "u8"
+          },
+          {
+            "name": "mutates",
+            "type": "bool"
+          },
+          {
+            "name": "randomness",
+            "docs": [
+              "0 = no randomness, 1 = provider randomness after input lock."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "eligible",
+            "type": {
+              "array": [
+                "pubkey",
+                4
+              ]
+            }
+          },
+          {
+            "name": "n_eligible",
+            "type": "u8"
+          },
+          {
+            "name": "output_schema",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "active",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RuleParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "provider_kind",
+            "type": "u8"
+          },
+          {
+            "name": "provider",
+            "type": "pubkey"
+          },
+          {
+            "name": "computation_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "max_players",
+            "type": "u8"
+          },
+          {
+            "name": "mutates",
+            "type": "bool"
+          },
+          {
+            "name": "randomness",
+            "type": "u8"
+          },
+          {
+            "name": "eligible",
+            "type": {
+              "vec": "pubkey"
+            }
+          },
+          {
+            "name": "output_schema",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Schema",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "collection",
+            "type": "pubkey"
+          },
+          {
+            "name": "index",
+            "type": "u32"
+          },
+          {
+            "name": "fields",
+            "docs": [
+              "Slots 0..6 are committed in owner_commit; slots 6..12 in rule_commit."
+            ],
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "FieldSpec"
+                  }
+                },
+                12
+              ]
+            }
+          },
+          {
+            "name": "upgrade_authority",
+            "docs": [
+              "Authority allowed to register a successor schema version (cannot alter this one)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SealArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "verifier_version",
+            "type": "u16"
+          },
+          {
+            "name": "proof",
+            "type": {
+              "defined": {
+                "name": "Proof"
+              }
+            }
+          },
+          {
+            "name": "schema_index",
+            "type": "u32"
+          },
+          {
+            "name": "leaf",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "SealRecord",
+      "docs": [
+        "Per Core asset: whether it is currently held by the vault for a private note. Public by design: the asset",
+        "moved into the vault in a public transaction. Who holds the note is not recorded."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "core_asset",
+            "type": "pubkey"
+          },
+          {
+            "name": "collection",
+            "type": "pubkey"
+          },
+          {
+            "name": "state",
+            "docs": [
+              "0 never sealed, 1 SEALED, 2 UNSEALED, 3 SEIZED (left the vault without an unseal)."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "seals",
+            "type": "u32"
+          },
+          {
+            "name": "changed_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Seat",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "joined",
+            "type": "bool"
+          },
+          {
+            "name": "payout",
+            "type": "pubkey"
+          },
+          {
+            "name": "refund_cm",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "refund_record",
+            "type": "pubkey"
+          },
+          {
+            "name": "input_record",
+            "type": "pubkey"
+          },
+          {
+            "name": "prov_bind",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "stake_paid",
+            "type": "u64"
+          },
+          {
+            "name": "result_cm",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "done",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Session",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "state",
+            "type": "u8"
+          },
+          {
+            "name": "end_reason",
+            "type": "u8"
+          },
+          {
+            "name": "rule",
+            "type": "pubkey"
+          },
+          {
+            "name": "provider",
+            "type": "pubkey"
+          },
+          {
+            "name": "computation_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "creator",
+            "type": "pubkey"
+          },
+          {
+            "name": "stake",
+            "docs": [
+              "Game: stake per seat. Auction: reserve price."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "min_deposit",
+            "type": "u64"
+          },
+          {
+            "name": "fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "treasury",
+            "type": "pubkey"
+          },
+          {
+            "name": "join_deadline",
+            "type": "i64"
+          },
+          {
+            "name": "compute_deadline",
+            "type": "i64"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "queued_at",
+            "type": "i64"
+          },
+          {
+            "name": "terms_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "job_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "n_seats",
+            "type": "u8"
+          },
+          {
+            "name": "joined",
+            "type": "u8"
+          },
+          {
+            "name": "seats",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "Seat"
+                  }
+                },
+                2
+              ]
+            }
+          },
+          {
+            "name": "bids",
+            "type": "u32"
+          },
+          {
+            "name": "outcome",
+            "type": "u8"
+          },
+          {
+            "name": "win_bid",
+            "type": "u32"
+          },
+          {
+            "name": "price",
+            "type": "u64"
+          },
+          {
+            "name": "result_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "pot",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SessionTerms",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "stake",
+            "docs": [
+              "Game: stake per seat (lamports). Auction: reserve price."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "min_deposit",
+            "type": "u64"
+          },
+          {
+            "name": "join_deadline",
+            "docs": [
+              "Game: last moment to join. Auction: bid deadline."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "compute_deadline",
+            "docs": [
+              "Last moment a result may be applied; after it, the session can only be refunded."
+            ],
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ShieldPool",
+      "docs": [
+        "Shielded SOL pool. The account itself is the vault: every shielded lamport sits here, program-owned.",
+        "Limits are guardrails, not privacy: 0 = disabled (max_deposit) or unlimited (max_withdraw, tvl_cap)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "max_deposit",
+            "type": "u64"
+          },
+          {
+            "name": "max_withdraw",
+            "type": "u64"
+          },
+          {
+            "name": "tvl_cap",
+            "type": "u64"
+          },
+          {
+            "name": "screener",
+            "docs": [
+              "Optional deposit screening key (Pubkey::default() = none). When set, every deposit needs its signature."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "deposited",
+            "type": "u64"
+          },
+          {
+            "name": "withdrawn",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SpendArgs",
+      "docs": [
+        "Wire arguments for any action backed by the SPEND circuit. Values that the program can derive",
+        "(domain, ctx, revealed collection, predicate, disclosure, scope) are NOT sent; the program",
+        "recomputes them so a relayer cannot alter them."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "verifier_version",
+            "type": "u16"
+          },
+          {
+            "name": "proof",
+            "type": {
+              "defined": {
+                "name": "Proof"
+              }
+            }
+          },
+          {
+            "name": "root",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "nf",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "out_a",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "out_b",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "prov_bind",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "wmask",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Ticket",
+      "docs": [
+        "SOL taken out of the pool by a proof and earmarked for exactly one action (target + bind).",
+        "Consumed by that action, or turned back into a note for refund_pk after expiry."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "target",
+            "type": "pubkey"
+          },
+          {
+            "name": "bind",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "refund_pk",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "expiry",
+            "type": "i64"
+          },
+          {
+            "name": "payer",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TicketTerms",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "target",
+            "type": "pubkey"
+          },
+          {
+            "name": "bind",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "refund_pk",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "expiry",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VArgs",
+      "docs": [
+        "Wire arguments for a VSPEND proof. pub_in, pub_out and ctx are derived by the program."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "verifier_version",
+            "type": "u16"
+          },
+          {
+            "name": "proof",
+            "type": {
+              "defined": {
+                "name": "Proof"
+              }
+            }
+          },
+          {
+            "name": "root",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "nf",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    "u8",
+                    32
+                  ]
+                },
+                2
+              ]
+            }
+          },
+          {
+            "name": "out",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    "u8",
+                    32
+                  ]
+                },
+                2
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "ValueMinted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "source",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner_pk",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "cm",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "index",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "WrapConfig",
+      "docs": [
+        "A Nocturne collection that privately wraps one external Metaplex Core collection (see instructions/seal.rs)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "collection",
+            "type": "pubkey"
+          },
+          {
+            "name": "core_collection",
+            "type": "pubkey"
+          },
+          {
+            "name": "sealed",
+            "docs": [
+              "Seals ever performed / notes currently backed by a vaulted asset (public counters)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "live",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    }
+  ]
+}
