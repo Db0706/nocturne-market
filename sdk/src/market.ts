@@ -25,6 +25,11 @@ export interface MarketListing {
 }
 export interface CardMetadata { name: string; image?: string; description?: string; attributes?: { trait_type: string; value: string | number }[] }
 
+/** How long the winner of an Arcium auction has to claim, after bidding closes. Unclaimed: the sale is cancelled, the
+ *  card returns to the seller and the winner's deposit is refunded (losers are refunded at the decision). */
+export const ARCIUM_CLAIM_SECONDS = 24 * 3600;
+const EXECUTOR_SETTLE_SECONDS = 600;
+
 export class MarketClient {
   readonly wrap: PublicKey; readonly rule: PublicKey; readonly coreCollection: PublicKey;
   private cipher: ArciumCipher | null = null;
@@ -108,7 +113,7 @@ export class MarketClient {
     }
     onStep?.("auction");
     const now = await chainNow(this.d);
-    const session = await this.games.createAuction(signer, this.rule, { reserve: t.reserve, minDeposit: t.minDeposit, bidDeadline: now + t.bidSeconds, computeDeadline: now + t.bidSeconds + (t.settleSeconds ?? 600) });
+    const session = await this.games.createAuction(signer, this.rule, { reserve: t.reserve, minDeposit: t.minDeposit, bidDeadline: now + t.bidSeconds, computeDeadline: now + t.bidSeconds + (t.settleSeconds ?? (this.info.arcium ? ARCIUM_CLAIM_SECONDS : EXECUTOR_SETTLE_SECONDS)) });
     onStep?.("list");
     // Arcium: the seat is sealed to a fresh vault key that only the cluster holds (header first in the input record).
     const v = this.info.arcium ? Arc.newVault(this.arc(), wallet.keys.seed, session) : null;

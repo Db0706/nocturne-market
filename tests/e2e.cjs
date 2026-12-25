@@ -4,8 +4,8 @@
 //   3. test:  node tests/e2e.cjs            (screenshots in tests/screens/)
 // Seller (burner wallet) gets a demo card, seals and lists it; a bidder (another burner, another browser profile)
 // funds a private balance, places a sealed bid; after the reveal the winner unseals the card to their wallet.
-// Arcium market (node with NSA_ARCIUM_AUCTIONS=1): the bid is encrypted to the cluster, and the winner claims the card
-// before unsealing it.
+// Arcium market (node with NSA_ARCIUM_AUCTIONS=1): the bid is encrypted to the cluster, and the site claims the card for the
+// winner before they unseal it. AUTO_CLAIM_AWAY=1 checks that from another page.
 const { chromium } = require("playwright");
 const fs = require("fs");
 const APP = process.env.APP_URL ?? "http://127.0.0.1:5180";
@@ -53,14 +53,15 @@ const t0 = Date.now(); const log = (s) => console.log(`${((Date.now() - t0) / 10
   await portrait.screenshot({ path: `${SHOTS}/7-overlay-portrait.png` });
 
   // Reveal: wait for the executor to close and settle, then the winner unseals.
+  if (process.env.AUTO_CLAIM_AWAY) {
+    // Arcium: the winner is on another page of the site; the card must arrive in their vault with no click.
+    await bidder.goto(`${APP}/#/vault`);
+    await bidder.getByText(/It is in your vault/).waitFor({ timeout: 300_000 }); log("card claimed automatically, away from the listing");
+    await bidder.screenshot({ path: `${SHOTS}/8a-auto-claimed.png` });
+  }
   await bidder.goto(`${APP}/#/l/${session}`);
   await bidder.getByText("Sold for").waitFor({ timeout: 300_000 }); log("revealed: sold");
-  // Arcium market: the winner first claims the card the cluster delivered to them (no wallet approval).
-  const claim = bidder.getByRole("button", { name: "Claim the card" });
-  if (await claim.waitFor({ timeout: 60_000 }).then(() => true, () => false)) {
-    await bidder.waitForTimeout(800); await bidder.screenshot({ path: `${SHOTS}/8a-claim.png` });
-    await claim.click(); log("winner claimed (Arcium)");
-  }
+  // Arcium market: the site claims the card for the winner by itself; no click here.
   await bidder.getByRole("button", { name: "Unseal to this wallet" }).waitFor({ timeout: 180_000 });
   await bidder.waitForTimeout(800); await bidder.screenshot({ path: `${SHOTS}/8-won.png` });
   await overlay.waitForTimeout(3500); await overlay.screenshot({ path: `${SHOTS}/9-overlay-sold.png` });

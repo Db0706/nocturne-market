@@ -15,7 +15,8 @@ export function MarketPage() {
     return [ok.filter((l) => phaseOf(l, t) === "live").sort((a, b) => a.bidDeadline - b.bidDeadline), ok.filter((l) => phaseOf(l, t) !== "live")];
   }, [rows, Math.floor(t / 5)]);
   const show = tab === "live" ? live : ended;
-  const bids = live.reduce((n, l) => n + l.bids, 0); const sold = ended.filter((l) => l.sold).length;
+  const soldLots = ended.filter((l) => phaseOf(l, t) === "sold"); // not sales the winner never collected
+  const bids = live.reduce((n, l) => n + l.bids, 0); const sold = soldLots.length;
   return (
     <>
       <section className="hero">
@@ -29,7 +30,7 @@ export function MarketPage() {
             <div><b>{sold}</b><span>gone</span></div>
         </div>
       </section>
-      {ended.some((l) => l.sold) && <Ticker rows={ended.filter((l) => l.sold).slice(0, 12)} />}
+      {soldLots.length > 0 && <Ticker rows={soldLots.slice(0, 12)} />}
       <section className="rules">
         <h2>House rules</h2>
         <ol>

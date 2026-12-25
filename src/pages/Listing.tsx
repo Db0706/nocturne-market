@@ -8,6 +8,7 @@ import { explorer, short, sol, toLamports, LAMPORTS } from "../lib/format";
 import { ActionButton, CopyButton, Countdown, Fact, Notice, PhasePill, Spinner, TiltArt, Timeline, phaseOf } from "../components/ui";
 import { LockIcon } from "../components/Header";
 import { lotNo } from "./Market";
+import { claimWin } from "../lib/claim";
 
 // Rent for the bid account, paid from the ticket and returned after settlement: keep a margin in the purse.
 const BID_RENT_MARGIN = 10_000_000n;
@@ -28,6 +29,8 @@ export function ListingPage({ session }: { session: string }) {
   if (!rows) return <div className="center"><Spinner label="Loading…" /></div>;
   if (!l || !nx) return <Notice kind="error">Listing not found. <a href="#/">Back to the market</a></Notice>;
   const phase = phaseOf(l, now());
+  // Arcium: decided, and waiting for the winner to take the card (settles right after).
+  const collecting = phase === "sold" && l.state === "COMPUTE_PENDING";
   const mine = myBid.get(session);
   const held = owner && priv.cards.find((n) => n.opening.asset === coreAssetId(new PublicKey(l.coreAsset)));
   const net = nx.manifest;
@@ -40,11 +43,11 @@ export function ListingPage({ session }: { session: string }) {
         <h1>{meta?.name ?? l.name}</h1>
         {meta && <div className="traits">{["Grade", "Rarity", "Element", "Cert"].map((k) => attr(meta, k) !== undefined && <span key={k}><small>{k}</small>{String(attr(meta, k))}</span>)}</div>}
 
-        <Timeline phase={phase} />
+        <Timeline phase={phase} unsettled={collecting} />
         {phase === "live" && <div className="clock is-live"><small>Bidding closes in</small><Countdown to={l.bidDeadline} big /></div>}
         {phase === "revealing" && <div className="clock"><small>Bidding closed</small><span className="countdown big"><Spinner /> Revealing…</span><span className="hint">{market?.needsArcium ? "Arcium's cluster is comparing the encrypted bids. Nobody sees them, not even the node. Usually under a minute." : "Opening the sealed bids to find the winner. Usually under a minute."}</span></div>}
-        {phase === "sold" && <div className="reveal"><small>Sold for</small><strong>{sol(l.price)}</strong><span>{l.bids} sealed {l.bids === 1 ? "bid" : "bids"}. Losing amounts stay secret.</span></div>}
-        {phase === "nosale" && <div className="reveal muted"><small>No sale</small><strong>Reserve not met</strong><span>The card goes back to the seller, sealed.</span></div>}
+        {phase === "sold" && <div className="reveal"><small>Sold for</small><strong>{sol(l.price)}</strong><span>{l.bids} sealed {l.bids === 1 ? "bid" : "bids"}. Losing amounts stay secret.</span>{collecting && <span className="hint">Waiting for the winner to collect the card: <Countdown to={l.computeDeadline} /> left. After that the sale is cancelled and the card goes back to the seller.</span>}</div>}
+        {phase === "nosale" && <div className="reveal muted"><small>No sale</small><strong>{l.sold ? "Not collected" : l.bids === 0 ? "No bids" : "Reserve not met"}</strong><span>{l.sold ? "The winner did not collect the card in time. Their deposit is refunded and the card goes back to the seller, sealed." : "The card goes back to the seller, sealed."}</span></div>}
 
         <div className="facts">
           <Fact k="Reserve">{sol(l.reserve)}</Fact>
@@ -59,7 +62,7 @@ export function ListingPage({ session }: { session: string }) {
 
         {mine && <div className="mybid"><LockIcon /><span>Your sealed bid: <b>{sol(mine.amount)}</b> (deposit {sol(mine.deposit)}). Only this browser knows the amount.</span></div>}
         {phase === "live" && (wallet ? <BidForm session={session} reserve={BigInt(l.reserve)} minDeposit={BigInt(l.minDeposit)} canBid={verified?.ok !== false} /> : <div className="box"><h3>Want this card?</h3><p>Connect a wallet to place a sealed bid. Nobody will see the amount.</p></div>)}
-        {market?.needsArcium && phase === "sold" && owner && !held && <ArciumClaimBox session={session} />}
+        {market?.needsArcium && phase === "sold" && owner && !held && <ArciumClaimBox session={session} deadline={l.computeDeadline} />}
         {held && unsealed === null && (phase === "sold" || phase === "nosale") && <UnsealBox note={held} coreAsset={l.coreAsset} won={phase === "sold"} onDone={setUnsealed} />}
         {unsealed === true && <Notice kind="ok">Delivered. The card is in that wallet.</Notice>}
         {unsealed === false && <Notice kind="error">The issuer moved or burned this card while it was sealed: the note was consumed but no card could be delivered.</Notice>}
@@ -112,6 +115,7 @@ function BidForm({ session, reserve, minDeposit, canBid }: { session: string; re
       <ActionButton run={run} disabled={!canBid || !amount || !!problem} busyLabel={priv8 && topUp > 0n ? "Adding funds, then sealing…" : "Sealing your bid…"}>
         Place sealed bid
       </ActionButton>
+      {market?.needsArcium && <small className="hint">If you win, come back with this wallet connected within 24 hours of the close to collect the card. Otherwise the sale is cancelled and your deposit is refunded.</small>}
       {done && <Notice kind="ok">{market?.needsArcium ? `Encrypted bid of ${done} placed. Only Arcium's cluster works with it; losing amounts are never revealed.` : `Sealed bid of ${done} placed. Nobody can see the amount until the reveal.`}</Notice>}
       <small className="hint">{market?.needsArcium ? "Your bid is encrypted to Arcium's MPC cluster in your browser: not the node, nor any single cluster node, can read it." : "Proving runs in your browser and takes a few seconds."} Max {sol(LAMPORTS * 10n, 0)} per private deposit on this demo.</small>
     </div>
@@ -119,7 +123,7 @@ function BidForm({ session, reserve, minDeposit, canBid }: { session: string; re
 }
 
 /** Arcium auction, after the decision: if this wallet won, take the card (the cluster delivered its key to the winner only). */
-function ArciumClaimBox({ session }: { session: string }) {
+function ArciumClaimBox({ session, deadline }: { session: string; deadline: number }) {
   const { market, owner, refresh } = useNocturne();
   const [st, setSt] = useState<{ mine: boolean; ready: boolean; claimed: boolean } | null>(null);
   const [bump, setBump] = useState(0);
@@ -133,9 +137,10 @@ function ArciumClaimBox({ session }: { session: string }) {
   return (
     <div className="box won">
       <h3>You won this card</h3>
-      <p>Arcium's cluster picked your bid and sent the card's key to you alone. Take it into your vault: no wallet approval needed.</p>
+      <p>Arcium's cluster picked your bid and sent the card's key to you alone. It moves into your vault automatically, with no wallet approval. If it has not arrived in a minute, claim it here.</p>
+      <p>Claim within <b><Countdown to={deadline} /></b>. After that the sale is cancelled and your deposit is refunded.</p>
       {st.ready
-        ? <ActionButton className="btn chrome" busyLabel="Claiming…" run={async () => { await market!.claimArciumWin(owner!, new PublicKey(session)); setBump((x) => x + 1); await refresh(); }}>Claim the card</ActionButton>
+        ? <ActionButton className="btn chrome" busyLabel="Claiming…" run={async () => { await claimWin(market!, owner!, session); setBump((x) => x + 1); await refresh(); }}>Claim the card</ActionButton>
         : <p className="hint"><Spinner /> Waiting for the cluster to deliver the key…</p>}
     </div>
   );

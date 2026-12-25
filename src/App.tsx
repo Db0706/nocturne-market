@@ -4,6 +4,7 @@ import { useRoute } from "./lib/router";
 import { NODE_URL } from "./lib/config";
 import { Header, TabBar, Logo } from "./components/Header";
 import { Notice, Spinner } from "./components/ui";
+import { AutoClaim } from "./components/AutoClaim";
 import { MarketPage } from "./pages/Market";
 import { ListingPage } from "./pages/Listing";
 import { SellPage } from "./pages/Sell";
@@ -25,7 +26,7 @@ export function App() {
   return (
     <>
       <Header route={r[0] ?? ""} />
-      <main>{body}</main>
+      <main><AutoClaim />{body}</main>
       <footer>
         <span className="foot-brand"><Logo size={22} /> NOCTURNE SEALED ASSETS</span>
         <span>Devnet demo. Cards are test assets, not real collectibles. {market?.needsArcium ? "Bids are encrypted to Arcium's cluster. Unaudited, so do not use real value." : "Bids are sealed to a test executor that can read them, so do not use real value."} <a href="#/about">What is private?</a> · <a href={SOURCE_URL} target="_blank" rel="noreferrer">Source code (GPL-3.0)</a></span>

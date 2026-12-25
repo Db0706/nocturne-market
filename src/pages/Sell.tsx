@@ -76,7 +76,7 @@ function ListForm({ pick, onBack }: { pick: Pick; onBack: () => void }) {
             setStep(null); await refresh(); go(`l/${res.session.toBase58()}`);
           }}>{pick.sealed ? "List sealed card" : "Seal & list"} · reserve {r !== null ? sol(r) : "—"}</ActionButton>
         </div>
-        <p className="hint">After the auction: the winner gets the sealed card; if nobody meets the reserve, it comes back to your vault, still sealed.</p>
+        <p className="hint">After the auction: the winner gets the sealed card; if nobody meets the reserve, it comes back to your vault, still sealed.{market?.needsArcium && " The winner has 24 hours to collect it, and you are paid when they do. If they don't, the sale is cancelled and the card comes back to you."}</p>
       </div>
     </div>
   );

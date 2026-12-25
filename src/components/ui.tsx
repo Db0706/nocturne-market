@@ -51,9 +51,9 @@ export function ActionButton({ run, children, className = "btn primary", disable
 export function Fact({ k, children }: { k: string; children: ReactNode }) { return <div className="fact"><span>{k}</span><b>{children}</b></div>; }
 
 /** Where an auction is: listed → bidding → reveal → settled. */
-export function Timeline({ phase }: { phase: Phase }) {
-  const at = { live: 1, revealing: 2, sold: 4, nosale: 4 }[phase];
-  const steps = ["Listed", "Bidding", "Reveal", phase === "nosale" ? "No sale" : "Settled"];
+export function Timeline({ phase, unsettled = false }: { phase: Phase; unsettled?: boolean }) {
+  const at = unsettled ? 3 : { live: 1, revealing: 2, sold: 4, nosale: 4 }[phase];
+  const steps = ["Listed", "Bidding", "Reveal", phase === "nosale" ? "No sale" : unsettled ? "Collecting" : "Settled"];
   return <div className="timeline" aria-label="Auction progress">{steps.map((s, i) => <div key={s} className={i < at ? "done" : i === at ? "now" : ""}>{s}</div>)}</div>;
 }
 
