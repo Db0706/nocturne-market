@@ -1,7 +1,7 @@
 // Browser/CLI relayer client: the fee-payer key lives in a relayer service, never in the client.
 // The client builds and partially signs (one-time record/mint keypairs, paying wallets) and the service
 // validates the transaction against its policy, adds the fee-payer signature and submits it.
-import { ComputeBudgetProgram, Connection, PublicKey, Signer, Transaction, TransactionInstruction } from "@solana/web3.js";
+import { ComputeBudgetProgram, Connection, Keypair, PublicKey, Signer, Transaction, TransactionInstruction } from "@solana/web3.js";
 import { Relayer, SendStats, TxSigner, coSign, isWalletSigner } from "./relayer.ts";
 import { SealedError, decodeError } from "./errors.ts";
 
@@ -42,10 +42,16 @@ export class HttpRelayer implements Relayer {
   }
   async send(ixs: TransactionInstruction[], extraSigners: TxSigner[] = [], opts: { cu?: number } = {}): Promise<SendStats> {
     const t0 = performance.now();
-    // Browser wallets add their own priority fee when the transaction sets none, and here the relayer would pay it. A
-    // nominal price (1 lamport at most) tells them it is already set.
-    const price = extraSigners.some(isWalletSigner) ? [ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 1 })] : [];
-    let tx = new Transaction().add(ComputeBudgetProgram.setComputeUnitLimit({ units: opts.cu ?? 600_000 }), ...price, ...ixs);
+    // Browser wallets rewrite an unsigned transaction to add their own priority fee, which here the relayer would pay (and
+    // refuses above a cap). They cannot change one that already carries a signature, so when no keypair signs anyway, a
+    // one-time key signs first. It is attached to the compute-limit instruction, which ignores accounts: it has no authority.
+    const limit = ComputeBudgetProgram.setComputeUnitLimit({ units: opts.cu ?? 600_000 });
+    if (extraSigners.length && extraSigners.every(isWalletSigner)) {
+      const lock = Keypair.generate();
+      limit.keys.push({ pubkey: lock.publicKey, isSigner: true, isWritable: false });
+      extraSigners = [lock, ...extraSigners];
+    }
+    let tx = new Transaction().add(limit, ...ixs);
     tx.feePayer = this.publicKey;
     tx.recentBlockhash = (await this.connection.getLatestBlockhash("confirmed")).blockhash;
     if (extraSigners.length) tx = await coSign(tx, extraSigners);
