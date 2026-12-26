@@ -10,6 +10,22 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // The app's own script can fail to load (weak signal, or a new version going out at that moment), which leaves a blank
+      // page. Reload up to twice, then offer a button. Runs before the app, so it must stay plain JavaScript.
+      (function () {
+        var root = document.getElementById("root"), key = "sealed.boot", tries = 0, acted = false;
+        try { tries = +sessionStorage.getItem(key) || 0; } catch (e) { tries = 2; }
+        function retry() {
+          if (acted || root.childElementCount) return; acted = true;
+          if (tries < 2) { sessionStorage.setItem(key, tries + 1); setTimeout(function () { location.reload(); }, 1500); return; }
+          root.innerHTML = '<div style="padding:30vh 24px 0;text-align:center;color:#F5F5F5;font-family:sans-serif"><p>The page did not finish loading.</p><button style="margin-top:16px;padding:12px 20px;font:inherit" onclick="sessionStorage.removeItem(\'sealed.boot\');location.reload()">Try again</button></div>';
+        }
+        window.addEventListener("error", function (e) { if (e.target && e.target.tagName === "SCRIPT") retry(); }, true);
+        setTimeout(retry, 20000);
+        var done = setInterval(function () { if (root.childElementCount && !acted) { clearInterval(done); try { sessionStorage.removeItem(key); } catch (e) {} } }, 500);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
