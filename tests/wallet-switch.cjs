@@ -27,7 +27,7 @@ let bad = 0; const ok = (name, pass, extra = "") => { console.log(pass ? "PASS" 
     return p;
   };
   const connect = async (p) => { const b = p.getByRole("button", { name: "Connect Phantom" }).first(); await b.click(); await p.waitForTimeout(1500); };
-  const shown = async (p) => (await p.locator(".chip.wallet").count()) ? (await p.locator(".chip.wallet").innerText()).replace(/.*· /, "").replace("✕", "").trim() : null;
+  const shown = async (p) => (await p.locator(".chip.wallet").count()) ? (await p.locator(".chip.wallet").innerText()).replace(/^[\s\S]*·\s*/, "").replace("✕", "").trim() : null;
   const sw = (p, k, ev) => p.evaluate(([k, ev]) => window.__phantom.switchTo(k, ev), [k, ev]);
   const tests = [
     async () => { const p = await open(); await connect(p); const s1 = await shown(p); await sw(p, b58, true); await p.waitForTimeout(500);

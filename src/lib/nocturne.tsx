@@ -14,7 +14,7 @@ const UNLOCK = new TextEncoder().encode(
 
 export interface PrivateState { balance: bigint; pending: bigint; cards: OwnedNote[]; syncing: boolean; syncedAt: number }
 interface Ctx {
-  nx: NocturneNode | null; market: MarketClient | null; nodeError: string | null;
+  nx: NocturneNode | null; marketLoading: boolean; market: MarketClient | null; nodeError: string | null;
   wallet: ConnectedWallet | null; owner: OwnerWallet | null; purse: ShieldedPurse | null;
   priv: PrivateState; connecting: boolean;
   /** Why the last session ended or a connection failed (e.g. the wallet switched account); null when there is nothing to say. */
@@ -42,9 +42,12 @@ export function NocturneProvider({ children }: { children: ReactNode }) {
   const session = useRef<OwnerWallet | null>(null);
 
   useEffect(() => {
-    let live = true;
-    connectNode(NODE_URL).then((n) => { if (live) setNx(n); }).catch((e) => live && setNodeError(String(e?.detail ?? e?.message ?? e)));
-    return () => { live = false; };
+    // Keeps trying: one dropped request (mobile data, a node restart) must not leave the page dead. Says so after two failures.
+    let live = true, timer: ReturnType<typeof setTimeout>;
+    const go = (n: number) => { connectNode(NODE_URL).then((x) => { if (live) { setNodeError(null); setNx(x); } }).catch((e) => {
+      if (!live) return; if (n >= 2) setNodeError(String(e?.detail ?? e?.message ?? e)); timer = setTimeout(() => go(n + 1), Math.min(1000 * 2 ** (n - 1), 15_000));
+    }); };
+    go(1); return () => { live = false; clearTimeout(timer); };
   }, []);
   useEffect(() => {
     if (!nx) return;
@@ -111,6 +114,6 @@ export function NocturneProvider({ children }: { children: ReactNode }) {
   useEffect(() => { if (nx && sessionStorage.getItem("sealed.wallet") === "burner") connect("burner").catch(() => {}); }, [nx, connect]);
 
   const now = useCallback(() => Math.floor(Date.now() / 1000 + offset.current), []);
-  const value = { nx, market, nodeError, wallet, owner, purse, priv, connecting, walletNotice, connect, disconnect, refresh, now };
+  const value = { nx, market, marketLoading: !!base && !market, nodeError, wallet, owner, purse, priv, connecting, walletNotice, connect, disconnect, refresh, now };
   return <C.Provider value={value}>{children}</C.Provider>;
 }

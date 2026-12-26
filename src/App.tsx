@@ -13,11 +13,12 @@ import { VaultPage } from "./pages/Vault";
 import { LivePage } from "./pages/Live";
 
 export function App() {
-  const r = useRoute(); const { nx, market, nodeError, walletNotice, wallet } = useNocturne();
+  const r = useRoute(); const { nx, market, marketLoading, nodeError, walletNotice, wallet } = useNocturne();
   if (r[0] === "live" && r[1]) return <LivePage session={r[1]} />; // stream overlay: no chrome
   let body;
-  if (nodeError) body = <Notice kind="error">Cannot reach the Nocturne node at {NODE_URL}: {nodeError}</Notice>;
+  if (nodeError) body = <Notice kind="error">Cannot reach the Nocturne node right now{nx ? "" : ", trying again"}. ({nodeError})</Notice>;
   else if (!nx) body = <div className="center"><Spinner label="Connecting to the node…" /></div>;
+  else if (!market && marketLoading) body = <div className="center"><Spinner label="Loading the market…" /></div>;
   else if (!market) body = <Notice kind="error">The node at {NODE_URL} does not run a market (market mode is off).</Notice>;
   else if (r[0] === "l" && r[1]) body = <ListingPage session={r[1]} />;
   else if (r[0] === "sell") body = <SellPage />;
