@@ -26,7 +26,16 @@ export function ListingPage({ session }: { session: string }) {
     if (!market || !l) return;
     market.verifyListing(new PublicKey(session), new PublicKey(l.coreAsset)).then(setVerified).catch(() => setVerified({ ok: false, reason: "could not read the chain" }));
   }, [market, session, l?.coreAsset, l?.state]);
+  // A new auction is on chain some seconds before the node lists it. Only say "not found" when the chain agrees, or after 90 s.
+  const [missing, setMissing] = useState(false); const waiting = !!rows && !l;
+  useEffect(() => {
+    setMissing(false); if (!waiting || !market) return; let live = true;
+    let key: PublicKey; try { key = new PublicKey(session); } catch { setMissing(true); return; }
+    market.d.connection.getAccountInfo(key, "confirmed").then((a) => { if (live && !a) setMissing(true); }).catch(() => {});
+    const id = setTimeout(() => setMissing(true), 90_000); return () => { live = false; clearTimeout(id); };
+  }, [waiting, market, session]);
   if (!rows) return <div className="center"><Spinner label="Loading…" /></div>;
+  if (!l && !missing) return <div className="center"><Spinner label="Confirming the auction…" /></div>;
   if (!l || !nx) return <Notice kind="error">Listing not found. <a href="#/">Back to the market</a></Notice>;
   const phase = phaseOf(l, now());
   // Arcium: decided, and waiting for the winner to take the card (settles right after).
