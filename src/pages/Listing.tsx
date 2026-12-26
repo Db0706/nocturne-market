@@ -6,6 +6,7 @@ import { depositFor, topUpFor } from "../lib/privacy";
 import { useNocturne } from "../lib/nocturne";
 import { explorer, short, sol, toLamports, LAMPORTS } from "../lib/format";
 import { ActionButton, CopyButton, Countdown, Fact, Notice, PhasePill, Spinner, TiltArt, Timeline, phaseOf } from "../components/ui";
+import { ConnectButton } from "../components/ConnectButton";
 import { LockIcon } from "../components/Header";
 import { lotNo } from "./Market";
 import { claimWin } from "../lib/claim";
@@ -73,7 +74,7 @@ export function ListingPage({ session }: { session: string }) {
           : phase === "live" && <Notice kind="error">Not verified: {verified.reason}. Do not bid.</Notice>)}
 
         {mine && <div className="mybid"><LockIcon /><span>Your sealed bid: <b>{sol(mine.amount)}</b> (deposit {sol(mine.deposit)}). Only this browser knows the amount.</span></div>}
-        {phase === "live" && (wallet ? <BidForm session={session} reserve={BigInt(l.reserve)} minDeposit={BigInt(l.minDeposit)} canBid={verified?.ok !== false} /> : <div className="box"><h3>Want this card?</h3><p>Connect a wallet to place a sealed bid. Nobody will see the amount.</p></div>)}
+        {phase === "live" && (wallet ? <BidForm session={session} reserve={BigInt(l.reserve)} minDeposit={BigInt(l.minDeposit)} canBid={verified?.ok !== false} /> : <div className="box"><h3>Want this card?</h3><p>Connect a wallet to place a sealed bid. Nobody will see the amount.</p><ConnectButton full /></div>)}
         {market?.needsArcium && phase === "sold" && owner && !held && <ArciumClaimBox session={session} deadline={l.computeDeadline} />}
         {held && unsealed === null && (phase === "sold" || phase === "nosale") && <UnsealBox note={held} coreAsset={l.coreAsset} won={phase === "sold"} onDone={setUnsealed} />}
         {unsealed?.delivered && <Notice kind="ok">Delivered. The chain shows the card in <b className="addr">{unsealed.to}</b>.</Notice>}

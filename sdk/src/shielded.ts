@@ -7,7 +7,7 @@ import type { TxSigner } from "./relayer.ts";
 // restore from backup finds everything again:
 //   inbox k          div = h2f("NSA/inbox/v1", seed, k)        (gap limit INBOX_GAP)
 //   ticket refund    div = h2f("NSA/tkt-refund/v1", seed, nf0)  (nf0 = the ticket's first spent value note)
-import { Keypair, PublicKey } from "@solana/web3.js";
+import { Keypair, PublicKey, type TransactionInstruction } from "@solana/web3.js";
 import { Deployment, b32, bn } from "./deployment.ts";
 import { RECORD_KIND, RECORD_STATUS, VERIFIER_VERSION } from "./constants.ts";
 import { Fe, fromBe, h2f, randomFe, toBe32, u64le, equalBytes } from "./field.ts";
@@ -180,7 +180,23 @@ export class ShieldedPurse implements ShieldedFunding {
       for (const n of p.inputs) n.status = "spent";
       return { stats, proveMs: pr.ms, nfs: w.nfs, outs: w.outs };
     };
-    return { args, accts, done, nf0: w.nfs[0] };
+    return { args, accts, done, nf0: w.nfs[0], nfs: w.nfs };
+  }
+
+  /** Send a spend of our notes. If the reply is lost, the chain settles it: these nullifiers can only be used by this spend, so
+   *  once they exist it landed. Without this, a finished payment could be reported as failed and be made twice. */
+  private async sendSpend(ix: TransactionInstruction, nfs: Fe[]): Promise<SendStats> {
+    try { return await this.d.send([ix], [], 600_000); }
+    catch (e) {
+      // Answers from the chain itself (refused, already spent elsewhere…) are final; only a missing answer is in doubt.
+      if (!(e instanceof SealedError) || !["RelayerUnavailable", "Unknown", "Timeout"].includes(e.code)) throw e;
+      const used = nfs.filter((n) => n !== 0n);
+      for (let i = 0; used.length && i < 8; i++) {
+        await new Promise((ok) => setTimeout(ok, 1500));
+        if ((await this.d.nullifierSpent(used).catch(() => [false])).every(Boolean)) return { signature: "", txBytes: 0, ms: 0 }; // landed; its signature was in the lost reply
+      }
+      throw e;
+    }
   }
 
   // ------------------------------------------------------------------ public edges
@@ -203,7 +219,7 @@ export class ShieldedPurse implements ShieldedFunding {
     const v = await this.vspend({ inputs, outputs: [{ to: null, amount: total - amount }], pubOut: amount, ctx: (r0, r1) => C.ctxVWithdraw(this.d.domain, to, amount, payer, fee, r0, r1) });
     const ix = await this.d.program.methods.shieldWithdraw(v.args as any, bn(amount), bn(fee))
       .accountsPartial({ pool: this.d.pda.pool(), ...v.accts, recipient: to, payer }).instruction();
-    const r = v.done(await this.d.send([ix], [], 600_000));
+    const r = v.done(await this.sendSpend(ix, v.nfs));
     await this.sync();
     return r;
   }
@@ -215,7 +231,7 @@ export class ShieldedPurse implements ShieldedFunding {
     const total = inputs.reduce((a, n) => a + n.amount, 0n);
     const v = await this.vspend({ inputs, outputs: [{ to, amount }, { to: null, amount: total - amount }], ctx: (r0, r1) => C.ctxVTransfer(this.d.domain, r0, r1) });
     const ix = await this.d.program.methods.shieldTransfer(v.args as any).accountsPartial({ ...v.accts, payer: this.d.relayer.publicKey }).instruction();
-    const r = v.done(await this.d.send([ix], [], 600_000));
+    const r = v.done(await this.sendSpend(ix, v.nfs));
     await this.sync();
     return r;
   }
@@ -223,7 +239,7 @@ export class ShieldedPurse implements ShieldedFunding {
   private async merge(a: OwnedValueNote, b: OwnedValueNote) {
     const v = await this.vspend({ inputs: [a, b], outputs: [{ to: null, amount: a.amount + b.amount }], ctx: (r0, r1) => C.ctxVTransfer(this.d.domain, r0, r1) });
     const ix = await this.d.program.methods.shieldTransfer(v.args as any).accountsPartial({ ...v.accts, payer: this.d.relayer.publicKey }).instruction();
-    v.done(await this.d.send([ix], [], 600_000));
+    v.done(await this.sendSpend(ix, v.nfs));
     await this.sync();
   }
 
@@ -239,7 +255,7 @@ export class ShieldedPurse implements ShieldedFunding {
       ctx: (r0, r1) => C.ctxVTicket(this.d.domain, target, bind, amount, refundPk, expiry, r0, r1) });
     const ix = await this.d.program.methods.shieldTicket(v.args as any, { target, bind: Array.from(bind), amount: bn(amount), refundPk: b32(refundPk), expiry: bn(expiry) })
       .accountsPartial({ pool: this.d.pda.pool(), ticket, ...v.accts, payer: this.d.relayer.publicKey }).instruction();
-    v.done(await this.d.send([ix], [], 600_000));
+    v.done(await this.sendSpend(ix, v.nfs));
     this.ticketRefunds.set(nf0.toString(), refundDiv);
     await this.sync();
     return ticket;

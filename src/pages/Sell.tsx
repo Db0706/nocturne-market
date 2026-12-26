@@ -5,6 +5,7 @@ import { useCardInfo, useSealedIndex, useWalletCards } from "../lib/data";
 import { go } from "../lib/router";
 import { sol, toLamports } from "../lib/format";
 import { ActionButton, CardArt, Spinner, Steps, TiltArt } from "../components/ui";
+import { ConnectButton } from "../components/ConnectButton";
 import { LockIcon } from "../components/Header";
 
 const DURATIONS = [{ s: 120, label: "2 min" }, { s: 900, label: "15 min" }, { s: 3600, label: "1 hour" }, { s: 86400, label: "24 hours" }];
@@ -15,7 +16,7 @@ export function SellPage() {
   const [bump, setBump] = useState(0);
   const cards = useWalletCards(bump); const index = useSealedIndex(bump + priv.cards.length);
   const [pick, setPick] = useState<Pick | null>(null);
-  if (!wallet) return <div className="empty"><h3>Connect a wallet to sell</h3><p>Your cards appear here once you connect.</p></div>;
+  if (!wallet) return <div className="empty"><h3>Connect a wallet to sell</h3><p>Your cards appear here once you connect.</p><ConnectButton full /></div>;
   if (!market || !nx) return null;
   const sealed: Pick[] = priv.cards.map((n) => index.get(n.opening.asset)).filter((x): x is PublicKey => !!x).map((a) => ({ address: a, uri: null, name: "Sealed card", sealed: true }));
   if (pick) return <ListForm pick={pick} onBack={() => setPick(null)} />;

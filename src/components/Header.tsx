@@ -1,13 +1,11 @@
 import type { JSX } from "react";
 import { useNocturne } from "../lib/nocturne";
-import { ALLOW_BURNER } from "../lib/config";
-import { detectInjected } from "../lib/wallets";
 import { short, sol } from "../lib/format";
 import { Spinner } from "./ui";
+import { ConnectButton } from "./ConnectButton";
 
 export function Header({ route }: { route: string }) {
-  const { nx, wallet, connect, disconnect, connecting, priv } = useNocturne();
-  const injected = detectInjected();
+  const { nx, wallet, disconnect, priv } = useNocturne();
   const link = (to: string, label: string) => <a href={`#/${to}`} className={route === to ? "active" : ""}>{label}</a>;
   return (
     <header className="top">
@@ -18,12 +16,11 @@ export function Header({ route }: { route: string }) {
       {wallet ? (
         <div className="who">
           <a href="#/vault" className="chip" title="Private balance (shielded pool)">{!priv.syncedAt ? <Spinner /> : <><LockIcon /> {sol(priv.balance)}</>}</a>
-          <button className="chip wallet" onClick={disconnect} title="Disconnect">{wallet.label} · {short(wallet.publicKey.toBase58())}</button>
+          <button className="chip wallet" onClick={disconnect} title="Disconnect" aria-label={`${wallet.label} ${short(wallet.publicKey.toBase58())}, disconnect`}><span className="wallet-name">{wallet.label} · </span>{short(wallet.publicKey.toBase58())}<span className="wallet-x" aria-hidden>✕</span></button>
         </div>
       ) : (
         <div className="who">
-          {(injected || !ALLOW_BURNER) && <button className="btn primary" disabled={!nx || connecting} onClick={() => connect("injected")}>{connecting ? <Spinner label="Connecting…" /> : injected ? `Connect ${injected.label}` : "Connect wallet"}</button>}
-          {ALLOW_BURNER && <button className="btn ghost" disabled={!nx || connecting} onClick={() => connect("burner")}>Burner (dev)</button>}
+          <ConnectButton />
         </div>
       )}
     </header>

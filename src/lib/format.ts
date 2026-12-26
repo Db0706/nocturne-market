@@ -6,7 +6,10 @@ export const sol = (lamports: bigint | string | number | null | undefined, digit
 };
 /** "0.25" -> 250_000_000n. Rejects negatives, NaN and more than 9 decimals. */
 export function toLamports(input: string): bigint | null {
-  const s = input.trim(); if (!/^\d+(\.\d{1,9})?$/.test(s)) return null;
+  let s = input.trim();
+  // Many phone keypads type a decimal comma. "1,000" stays invalid: it could mean one or a thousand.
+  if (/^\d+,\d{1,9}$/.test(s) && !/^[1-9]\d{0,2},\d{3}$/.test(s)) s = s.replace(",", ".");
+  if (!/^\d+(\.\d{1,9})?$/.test(s)) return null;
   const [w, f = ""] = s.split("."); return BigInt(w) * LAMPORTS + BigInt(f.padEnd(9, "0"));
 }
 export const short = (a: string, n = 4) => (a.length > 2 * n + 1 ? `${a.slice(0, n)}…${a.slice(-n)}` : a);
