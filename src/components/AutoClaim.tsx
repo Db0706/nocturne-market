@@ -17,6 +17,12 @@ export function AutoClaim() {
   const [status, setStatus] = useState<Status | null>(null);
   const busy = useRef(false);
   useEffect(() => { setStatus(null); }, [owner]);
+  // A message must not outlive the facts: once the sale has settled the card is delivered, whatever an attempt reported.
+  useEffect(() => {
+    if (!status || status.state === "done") return;
+    const l = rows?.find((x) => x.session === status.session);
+    if (l?.state === "SETTLED") { setStatus({ ...status, state: "done" }); void refresh(); }
+  }, [rows, status, refresh]);
   useEffect(() => {
     if (!market?.needsArcium || !owner || !rows || busy.current) return;
     const skip = notMine.get(owner) ?? new Set<string>(); notMine.set(owner, skip);
@@ -33,7 +39,7 @@ export function AutoClaim() {
           await claimWin(market, owner, l.session);
           skip.add(l.session); setStatus({ session: l.session, name: l.name, state: "done" });
           await refresh();
-        } catch { setStatus((s) => (s?.session === l.session ? { ...s, state: "failed" } : s)); } // tried again on the next poll
+        } catch (e) { console.warn("claim failed, will try again", e); setStatus((s) => (s?.session === l.session ? { ...s, state: "failed" } : s)); } // tried again on the next poll
       }
     })().finally(() => { busy.current = false; });
   }, [market, owner, rows, now, refresh]);
@@ -41,5 +47,5 @@ export function AutoClaim() {
   const link = <a href={`#/l/${status.session}`}>{status.name}</a>;
   if (status.state === "claiming") return <Notice kind="ok"><Spinner /> You won {link}. Moving it into your vault…</Notice>;
   if (status.state === "done") return <Notice kind="ok">You won {link}. It is in your vault.</Notice>;
-  return <Notice kind="error">You won {link}, but claiming it did not go through. Trying again; you can also open the listing and claim it there.</Notice>;
+  return <Notice><Spinner /> You won {link}. Collecting it is taking longer than usual, and the site keeps trying. The card is reserved for you until the time shown on its page.</Notice>;
 }

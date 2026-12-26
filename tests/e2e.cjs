@@ -9,13 +9,21 @@
 const { chromium } = require("playwright");
 const fs = require("fs");
 const APP = process.env.APP_URL ?? "http://127.0.0.1:5180";
-const SHOTS = `${__dirname}/screens`; fs.mkdirSync(SHOTS, { recursive: true });
+const SHOTS = process.env.SHOTS ?? `${__dirname}/screens`; fs.mkdirSync(SHOTS, { recursive: true });
 const t0 = Date.now(); const log = (s) => console.log(`${((Date.now() - t0) / 1000).toFixed(1).padStart(6)}s  ${s}`);
 
 (async () => {
   const browser = await chromium.launch();
   const ctx = async () => { const c = await browser.newContext({ viewport: { width: 1360, height: 900 }, deviceScaleFactor: 2 }); const p = await c.newPage(); p.on("pageerror", (e) => console.log("pageerror:", e.message)); return p; };
   const seller = await ctx(), bidder = await ctx();
+  // CLAIM_FAULT=lost: the claim lands but its answer never arrives. CLAIM_FAULT=refused: the first claim never reaches the chain.
+  let faults = 0; const CLAIM = Buffer.from("1607352a0af3abe2", "hex"); // claim_arcium_win
+  if (process.env.CLAIM_FAULT) await bidder.route("**/relay", async (r) => {
+    const isClaim = Buffer.from(JSON.parse(r.request().postData() ?? "{}").tx ?? "", "base64").includes(CLAIM);
+    if (!isClaim || faults++) return r.continue();
+    if (process.env.CLAIM_FAULT === "lost") await r.fetch();
+    log(`claim answer replaced by an error (${process.env.CLAIM_FAULT})`); return r.fulfill({ status: 502, contentType: "text/html", body: "<html>bad gateway</html>" });
+  });
 
   // Seller: connect, get a demo card, seal and list it.
   await seller.goto(`${APP}/#/`); await seller.getByRole("button", { name: "Burner (dev)" }).click();
@@ -57,6 +65,7 @@ const t0 = Date.now(); const log = (s) => console.log(`${((Date.now() - t0) / 10
     // Arcium: the winner is on another page of the site; the card must arrive in their vault with no click.
     await bidder.goto(`${APP}/#/vault`);
     await bidder.getByText(/It is in your vault/).waitFor({ timeout: 300_000 }); log("card claimed automatically, away from the listing");
+    if (await bidder.locator(".notice-error").count()) throw new Error("an error is shown although the card arrived: " + await bidder.locator(".notice-error").first().innerText());
     await bidder.screenshot({ path: `${SHOTS}/8a-auto-claimed.png` });
   }
   await bidder.goto(`${APP}/#/l/${session}`);
@@ -69,5 +78,6 @@ const t0 = Date.now(); const log = (s) => console.log(`${((Date.now() - t0) / 10
   try { await bidder.getByText(/Delivered. The chain shows the card in/).waitFor({ timeout: 120_000 }); }
   catch (e) { await bidder.screenshot({ path: `${SHOTS}/fail.png`, fullPage: true }); console.log("notices:", await bidder.locator(".notice").allInnerTexts()); throw e; }
   log("winner unsealed the card");
+  if (process.env.CLAIM_FAULT && !faults) throw new Error("the claim fault was never injected");
   await browser.close(); log("MARKET UI E2E OK");
 })().catch((e) => { console.error(e); process.exit(1); });
