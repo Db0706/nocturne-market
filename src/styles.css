@@ -318,3 +318,4 @@ body.live-body.transparent { background: transparent; }
 }
 
 .addr { overflow-wrap: anywhere; }
+.update-bar { position: sticky; top: 0; z-index: 30; display: flex; gap: 14px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 10px 16px; background: #1a1230; border-bottom: 1px solid var(--accent-line); font-size: 14px; }

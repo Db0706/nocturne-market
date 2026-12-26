@@ -5,6 +5,7 @@ import { NODE_URL } from "./lib/config";
 import { Header, TabBar, Logo } from "./components/Header";
 import { Notice, Spinner } from "./components/ui";
 import { AutoClaim } from "./components/AutoClaim";
+import { UpdateCheck } from "./components/UpdateCheck";
 import { MarketPage } from "./pages/Market";
 import { ListingPage } from "./pages/Listing";
 import { SellPage } from "./pages/Sell";
@@ -26,6 +27,7 @@ export function App() {
   return (
     <>
       <Header route={r[0] ?? ""} />
+      <UpdateCheck />
       <main>{walletNotice && <Notice kind="error">{walletNotice}</Notice>}<AutoClaim />{/* a new wallet starts every form afresh */}<div key={wallet?.publicKey.toBase58() ?? "none"}>{body}</div></main>
       <footer>
         <span className="foot-brand"><Logo size={22} /> NOCTURNE SEALED ASSETS</span>
