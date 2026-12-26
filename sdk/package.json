@@ -1,6 +1,6 @@
 {
   "name": "@nocturneprivacy/sealed-sdk",
-  "version": "0.4.5",
+  "version": "0.4.6",
   "private": true,
   "description": "Nocturne Sealed Assets SDK: keys, notes, proofs, encrypted records, sessions, settlement",
   "license": "GPL-3.0-or-later",

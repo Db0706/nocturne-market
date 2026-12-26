@@ -67,6 +67,13 @@ export class MarketClient {
     const key = Arc.openDelivery(this.arc(), wallet.keys.seed, session, a.deliveryNonce, a.deliveryCt);
     return wallet.claimArciumWin(session, key);
   }
+  private isArcium(provider: PublicKey) { return !!this.arcium && provider.toBase58() === this.arcium.authority; }
+  /** An Arcium market encrypts to the cluster. If the chain says someone else decides, nobody could open it: stop before it is created. */
+  private async requireArcium(what: "rule" | "session", address: PublicKey) {
+    if (!this.info.arcium) return;
+    const a: any = await this.d.program.account[what].fetch(address);
+    if (!this.isArcium(a.provider)) throw new SealedError("ProviderInput", "this auction would not be decided by Arcium, so your encrypted data could not be opened. Nothing was sent.");
+  }
   private async get<T>(path: string): Promise<T> {
     const r = await fetch(`${this.url}${path}`, { headers: this.headers });
     const b = await r.json().catch(() => ({}));
@@ -90,6 +97,7 @@ export class MarketClient {
   /** Checks a listing on chain, not trusting the node: the session uses this market's rule, its revealed asset is this card, and the card is in the vault. */
   async verifyListing(session: PublicKey, coreAsset: PublicKey) {
     const s: any = await this.d.program.account.session.fetch(session);
+    if (this.info.arcium && !this.isArcium(s.provider)) return { ok: false as const, reason: "this auction is not decided by Arcium" };
     if (!s.rule.equals(this.rule)) return { ok: false as const, reason: "not this market's auction rule" };
     if (!(await listingHoldsCore(this.d, session, coreAsset))) return { ok: false as const, reason: "listing does not prove this card" };
     const st = await sealStatus(this.d, coreAsset);
@@ -103,6 +111,7 @@ export class MarketClient {
    */
   async sealAndList(wallet: OwnerWallet, purse: ShieldedPurse, signer: TxSigner, coreAsset: PublicKey,
     t: { reserve: bigint; minDeposit: bigint; bidSeconds: number; settleSeconds?: number; proceedsTo?: PublicKey }, onStep?: (step: "seal" | "auction" | "list") => void) {
+    await this.requireArcium("rule", this.rule);
     const id = coreAssetId(coreAsset);
     let note = wallet.live().find((n) => n.opening.asset === id && n.opening.collection.equals(this.wrap));
     if (!note) {
@@ -128,8 +137,9 @@ export class MarketClient {
    * `deposit` (>= amount, >= the listing's min deposit) is public; the amount stays sealed. Losing deposits and
    * over-deposit come back to the purse after settlement (purse.claimPayouts()).
    */
-  bid(wallet: OwnerWallet, funding: ShieldedPurse | TxSigner, session: PublicKey, amount: bigint, deposit: bigint) {
+  async bid(wallet: OwnerWallet, funding: ShieldedPurse | TxSigner, session: PublicKey, amount: bigint, deposit: bigint) {
     if (deposit < amount) throw new SealedError("InvalidActionInput", "deposit must cover the bid amount");
+    await this.requireArcium("session", session);
     return wallet.submitSealedBid(session, funding as any, amount, deposit, this.providerPub, this.provenKey, this.info.arcium ? this.arc() : undefined);
   }
 }

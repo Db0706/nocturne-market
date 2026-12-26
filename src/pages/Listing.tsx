@@ -32,6 +32,8 @@ export function ListingPage({ session }: { session: string }) {
   // Arcium: decided, and waiting for the winner to take the card (settles right after).
   const collecting = phase === "sold" && l.state === "COMPUTE_PENDING";
   const mine = myBid.get(session);
+  // Listed under a provider that cannot read bids encrypted to the cluster (a node fault on 25 December 2026).
+  const undecidable = market?.needsArcium && l.state === "COMPUTE_PENDING" && !l.sold && verified?.ok === false && /not decided by Arcium/.test(verified.reason ?? "");
   const held = owner && priv.cards.find((n) => n.opening.asset === coreAssetId(new PublicKey(l.coreAsset)));
   const net = nx.manifest;
 
@@ -45,7 +47,8 @@ export function ListingPage({ session }: { session: string }) {
 
         <Timeline phase={phase} unsettled={collecting} />
         {phase === "live" && <div className="clock is-live"><small>Bidding closes in</small><Countdown to={l.bidDeadline} big /></div>}
-        {phase === "revealing" && <div className="clock"><small>Bidding closed</small><span className="countdown big"><Spinner /> Revealing…</span><span className="hint">{market?.needsArcium ? "Arcium's cluster is comparing the encrypted bids. Nobody sees them, not even the node. Usually under a minute." : "Opening the sealed bids to find the winner. Usually under a minute."}</span></div>}
+        {phase === "revealing" && undecidable && <Notice kind="error">This auction cannot be decided: {verified?.reason}. Nobody can open the bids. Every deposit is refunded and the card goes back to the seller automatically in <Countdown to={l.computeDeadline} />.</Notice>}
+        {phase === "revealing" && !undecidable && <div className="clock"><small>Bidding closed</small><span className="countdown big"><Spinner /> Revealing…</span><span className="hint">{market?.needsArcium ? "Arcium's cluster is comparing the encrypted bids. Nobody sees them, not even the node. Usually under a minute." : "Opening the sealed bids to find the winner. Usually under a minute."}</span></div>}
         {phase === "sold" && <div className="reveal"><small>Sold for</small><strong>{sol(l.price)}</strong><span>{l.bids} sealed {l.bids === 1 ? "bid" : "bids"}. Losing amounts stay secret.</span>{collecting && <span className="hint">Waiting for the winner to collect the card: <Countdown to={l.computeDeadline} /> left. After that the sale is cancelled and the card goes back to the seller.</span>}</div>}
         {phase === "nosale" && <div className="reveal muted"><small>No sale</small><strong>{l.sold ? "Not collected" : l.bids === 0 ? "No bids" : "Reserve not met"}</strong><span>{l.sold ? "The winner did not collect the card in time. Their deposit is refunded and the card goes back to the seller, sealed." : "The card goes back to the seller, sealed."}</span></div>}
 
